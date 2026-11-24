@@ -33,6 +33,7 @@
 					:min="minAmount"
 					:max="maxAmount"
 					step="any"
+					class="custom-amount"
 					:placeholder="$i18n( 'donate_interface-other' ).text()"
 					@update:model-value="setOtherAmount"
 				>
