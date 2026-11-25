@@ -123,17 +123,13 @@ module.exports = exports = defineComponent( {
 		return {
 			suggestedFee: computed( () => getSuggestedFee( props.modelValue, props.currency, params ) ),
 			canCoverFee: computed( () => canCoverFee( props.modelValue, props.currency, params ) ),
+			presetAmounts: computed( () => getPresetAmounts( props.currency, params ) ),
 			otherAmount: ref( '' )
 		};
 	},
 	computed: {
 		amountHeading() {
 			return getAmountHeading( this.frequency );
-		},
-		presetAmounts() {
-			const rates = this.params.wgDonationInterfaceCurrencyRates || {};
-			const currency = this.currency;
-			return getPresetAmounts( currency, rates );
 		},
 		formattedAmount() {
 			return ( amount ) => getFormattedAmount( amount, this.params.language, this.currency, this.country );

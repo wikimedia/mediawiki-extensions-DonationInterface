@@ -151,6 +151,7 @@ class Donate extends UnlistedSpecialPage {
 		// $this->donationDetails store more value, here we assigned only the exisiting value in routingParams / config shared with the frontend
 		$this->routingParams = [
 			'amount' => $this->donationDetails->getValue( 'amount', '0' ),
+			'amountOptions' => $this->donationDetails->getValue( 'amountOptions' ),
 			'country' => $country,
 			'currency' => $this->donationDetails->getValue( 'currency', 'USD' ),
 			'frequency_unit' => $this->donationDetails->getValue( 'frequency_unit', '' ),

@@ -108,4 +108,17 @@ describe( 'ComboWiki country change', () => {
 		const query = await changeCountry( 'title=Special:Donate&country=IT&amount=10', { amount: '' }, 'ES' );
 		expect( query.has( 'amount' ) ).toBe( false );
 	} );
+
+	it( 'keeps the amountOptions when the currency stays the same', async () => {
+		const queryString = 'title=Special:Donate&country=IT&amountOptions=3,15,25,50,100,250,500';
+		const query = await changeCountry( queryString, {}, 'ES' );
+		expect( query.get( 'amountOptions' ) ).toBe( '3,15,25,50,100,250,500' );
+	} );
+
+	it( 'drops the amountOptions when the currency changes', async () => {
+		const queryString = 'title=Special:Donate&country=IT&amountOptions=3,15,25,50,100,250,500';
+		const query = await changeCountry( queryString, {}, 'US' );
+		expect( query.get( 'currency' ) ).toBe( 'USD' );
+		expect( query.has( 'amountOptions' ) ).toBe( false );
+	} );
 } );

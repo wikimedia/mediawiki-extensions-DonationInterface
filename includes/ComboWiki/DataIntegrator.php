@@ -148,6 +148,7 @@ class DataIntegrator {
 
 	protected static array $requestQueryFieldNames = [
 		'amount',
+		'amountOptions', // preset amounts from banners and emails, e.g. '2.75,5,10,22,33,63,643'
 		'appeal',
 		'bannerhistlog',
 		'checksum',
@@ -429,10 +430,10 @@ class DataIntegrator {
 		// fields that overwrite values pulled from other sources
 		// if the session has these values, we set them
 		$overwrite = [ 'referrer', 'contribution_tracking_id' ];
+
 		// fields that should NOT be restored from session unless explicitly provided in current request
 		// 'country' should use geolocation (ip_country) as fallback when not explicitly provided
-		// same for payment_method and amount, should not persist if not explicitly provided
-		$doNotRestoreFromSession = [ 'country', 'payment_method', 'amount' ];
+		$doNotRestoreFromSession = [ 'country', 'payment_method', 'amount', 'amountOptions' ];
 
 		$query_values = $this->request->getQueryValues();
 		$post_values = json_decode( $this->request->getRawInput(), true ) ?: [];

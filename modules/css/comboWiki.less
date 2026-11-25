@@ -200,13 +200,10 @@
 	& .fiedlset__button-grid {
 		display: grid;
 		grid-template-columns: repeat( 4, minmax( 0, 1fr ) );
-		grid-template-areas: '. . . .' '. . . custom-amount';
 		gap: @size-2;
 
-		// Assign explicitly the custom-area to control how many columns
-		// to cover in the grid based on the breakpoint
 		& > .cdx-text-input.custom-amount {
-			grid-area: custom-amount;
+			grid-column: span 1;
 		}
 
 		// Stretch the custom amount input to the full row height
@@ -219,9 +216,10 @@
 		@media screen and ( max-width: @max-width-breakpoint-mobile ) {
 			// On mobile shows 3 items per row
 			grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
-			// With 3 items per row, now custom-amount will take 2 columns
-			// to still allow longer translations
-			grid-template-areas: '. . .' '. . .' '. custom-amount custom-amount';
+
+			& > .cdx-text-input.custom-amount {
+				grid-column: span 2;
+			}
 		}
 	}
 }
@@ -724,9 +722,8 @@ select.cdx-select.combo-wiki__select {
 
 		& .fiedlset__button-grid {
 			grid-template-columns: repeat( 5, 1fr );
-			grid-template-areas: '. . . . .' '. . custom-amount custom-amount custom-amount';
 
-			& > :last-child {
+			& > .cdx-text-input.custom-amount {
 				grid-column: span 3;
 			}
 		}
