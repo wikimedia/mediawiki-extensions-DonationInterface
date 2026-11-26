@@ -144,21 +144,49 @@ function getFeeAmount( donation, params ) {
 	return getSuggestedFee( donation.amount, donation.currency, params );
 }
 
+function getLocale( language, country ) {
+	const lang = ( language || 'en' ).split( '-' )[ 0 ];
+	return `${ lang }-${ country }`;
+}
+
 function getFormattedAmount( amount, language, currency, country = 'US' ) {
 	if ( !amount ) {
 		return '';
 	}
 
-	const lang = ( language || 'en' ).split( '-' )[ 0 ];
-	const locale = `${ lang }_${ country }`;
-
 	try {
-		return new Intl.NumberFormat( locale.replace( '_', '-' ), {
+		return new Intl.NumberFormat( getLocale( language, country ), {
 			style: 'currency',
 			currency
 		} ).format( amount );
 	} catch ( e ) {
 		return `${ currency }${ amount }`;
+	}
+}
+
+/**
+ * Formats an amount with the locale's separators but no currency symbol, for messages
+ * that name the currency code themselves. A whole amount has no decimals (27,000), and
+ * any other gets as many as the currency has (10,412.40).
+ *
+ * @param {number} amount
+ * @param {string} language
+ * @param {string} currency
+ * @param {string} [country]
+ * @return {string}
+ */
+function getFormattedNumber( amount, language, currency, country = 'US' ) {
+	try {
+		const locale = getLocale( language, country );
+		const currencyDigits = new Intl.NumberFormat( locale, { style: 'currency', currency } )
+			.resolvedOptions().maximumFractionDigits;
+		const digits = Number.isInteger( Number( amount ) ) ? 0 : currencyDigits;
+		return new Intl.NumberFormat( locale, {
+			minimumFractionDigits: digits,
+			maximumFractionDigits: digits
+		} ).format( amount );
+	} catch ( e ) {
+		return String( amount );
 	}
 }
 
@@ -265,5 +293,6 @@ module.exports = {
 	canCoverFee,
 	getFeeAmount,
 	getFormattedAmount,
+	getFormattedNumber,
 	getPresetAmounts
 };

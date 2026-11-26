@@ -132,7 +132,8 @@ const {
 	getMinAmount,
 	getMaxAmount,
 	roundLimitToCurrency,
-	getFormattedAmount
+	getFormattedAmount,
+	getFormattedNumber
 } = require( '../amountHelper.js' );
 const { useAppState } = require( '../composables/useAppState.js' );
 const { paymentMethodMap, donateParamMap, getGateway, logClientError } = require( '../api.js' );
@@ -230,13 +231,15 @@ module.exports = exports = defineComponent( {
 		// A change of currency reloads the page, so the messages can be built once
 		const minMessage = mw.msg( 'combowiki-error-select-amount', formatAmount( amountLimits.value.min ) );
 		const rules = params.wgDonationInterfaceAmountRules;
-		// Same message and parameters as the server's Amount validation
+		// Same message and parameters as the server's Amount validation, with the
+		// amounts grouped the donor's way (27,000 in English, 27.000 in German)
+		const formatNumber = ( amount, currency ) => getFormattedNumber( amount, params.language, currency, donation.country );
 		const maxMessage = rules && rules.max ? mw.msg(
 			'donate_interface-bigamount-error',
-			amountLimits.value.max,
+			formatNumber( amountLimits.value.max, donation.currency ),
 			donation.currency,
 			params.wgDonationInterfaceMajorGiftsEmail,
-			Math.floor( getMaxAmount( 'USD', params ) )
+			formatNumber( Math.floor( getMaxAmount( 'USD', params ) ), 'USD' )
 		) : '';
 
 		const appState = useAppState();

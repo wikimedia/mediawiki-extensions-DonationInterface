@@ -327,7 +327,23 @@ describe( 'ComboWiki payment form validation before a payment method', () => {
 		expect( canSelectPaymentMethod( wrapper ) ).toBe( false );
 		expect( wrapper.vm.status.amount ).toBe( 'error' );
 		expect( mw.msg ).toHaveBeenCalledWith(
-			'donate_interface-bigamount-error', 12000, 'USD', 'benefactors@example.org', 12000
+			'donate_interface-bigamount-error', '12,000', 'USD', 'benefactors@example.org', '12,000'
+		);
+	} );
+
+	it( 'groups the digits of a maximum in a currency without cents', async () => {
+		await mountForm( {}, { currency: 'JPY', wgDonationInterfaceMajorGiftsEmail: 'benefactors@example.org' } );
+		// 12000 USD at 154 JPY
+		expect( mw.msg ).toHaveBeenCalledWith(
+			'donate_interface-bigamount-error', '1,848,000', 'JPY', 'benefactors@example.org', '12,000'
+		);
+	} );
+
+	it( 'formats the maximum with the separators of the donor\'s language', async () => {
+		await mountForm( {}, { currency: 'EUR', language: 'de', country: 'DE', wgDonationInterfaceMajorGiftsEmail: 'benefactors@example.org' } );
+		// 10412.46 EUR keeps its cents, with German separators
+		expect( mw.msg ).toHaveBeenCalledWith(
+			'donate_interface-bigamount-error', '10.412,46', 'EUR', 'benefactors@example.org', '12.000'
 		);
 	} );
 
