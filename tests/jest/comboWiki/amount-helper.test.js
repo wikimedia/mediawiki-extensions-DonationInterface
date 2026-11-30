@@ -77,3 +77,84 @@ describe( 'getPresetAmounts with amountOptions', () => {
 		} ) );
 	} );
 } );
+
+/**
+ * @param {Object} urlParams The hpc, mrc, hpcCurrency and amountOptions URL params
+ * @param {string} [currency]
+ * @return {number[]}
+ */
+const hpcPresetsFor = ( urlParams, currency = 'USD' ) => getPresetAmounts(
+	currency,
+	Object.assign( {}, PARAMS, { currency }, urlParams )
+);
+
+describe( 'getPresetAmounts with hpc and mrc', () => {
+	it( 'offers the row the previous contribution reaches', () => {
+		// The example in T435682
+		expect( hpcPresetsFor( { hpc: '10' } ) ).toEqual( [ 10, 15, 20, 25, 35, 50, 100 ] );
+		expect( hpcPresetsFor( { hpc: '12.50' } ) ).toEqual( [ 10, 15, 20, 25, 35, 50, 100 ] );
+		expect( hpcPresetsFor( { hpc: '0' } ) ).toEqual( [ 2.75, 5, 10, 20, 25, 35, 50 ] );
+		expect( hpcPresetsFor( { hpc: '5000' } ) ).toEqual( [ 3000, 4000, 5000, 6000, 7500, 10000, 12000 ] );
+		expect( logClientError ).not.toHaveBeenCalled();
+	} );
+
+	it( 'reads hpc like parseFloat, as the donate wiki does', () => {
+		expect( hpcPresetsFor( { hpc: '20abc' } ) ).toEqual( [ 20, 25, 35, 50, 75, 100, 150 ] );
+	} );
+
+	it( 'uses mrc when there is no hpc, or hpc is not a number', () => {
+		expect( hpcPresetsFor( { mrc: '20' } ) ).toEqual( [ 20, 25, 35, 50, 75, 100, 150 ] );
+		expect( hpcPresetsFor( { hpc: 'abc', mrc: '20' } ) ).toEqual( [ 20, 25, 35, 50, 75, 100, 150 ] );
+		expect( hpcPresetsFor( { hpc: '10', mrc: '20' } ) ).toEqual( [ 10, 15, 20, 25, 35, 50, 100 ] );
+		expect( logClientError ).not.toHaveBeenCalled();
+	} );
+
+	it( 'offers the rows of the donation currency', () => {
+		expect( hpcPresetsFor( { hpc: '0' }, 'EUR' ) ).toEqual( [ 2.5, 5, 10, 20, 25, 35, 50 ] );
+		expect( hpcPresetsFor( { hpc: '0' }, 'GBP' ) ).toEqual( [ 2, 5, 10, 20, 25, 35, 50 ] );
+		expect( hpcPresetsFor( { hpc: '1200' }, 'JPY' ) ).toEqual( [ 1000, 1500, 2500, 4000, 5000, 10000, 15000 ] );
+		expect( hpcPresetsFor( { hpc: '60' }, 'SEK' ) ).toEqual( [ 50, 100, 150, 200, 300, 500, 750 ] );
+		// CAD uses the USD rows
+		expect( hpcPresetsFor( { hpc: '10' }, 'CAD' ) ).toEqual( [ 10, 15, 20, 25, 35, 50, 100 ] );
+	} );
+
+	it( 'offers the hpc row when hpcCurrency is the donation currency', () => {
+		expect( hpcPresetsFor( { hpc: '10', hpcCurrency: 'USD' } ) ).toEqual( [ 10, 15, 20, 25, 35, 50, 100 ] );
+	} );
+
+	it( 'offers the default presets, and logs nothing, when hpcCurrency is another currency', () => {
+		expect( hpcPresetsFor( { hpc: '10', hpcCurrency: 'EUR' } ) ).toEqual( DEFAULT_USD_PRESETS );
+		expect( logClientError ).not.toHaveBeenCalled();
+	} );
+
+	it( 'offers the default presets, and logs nothing, for a currency without rows', () => {
+		expect( hpcPresetsFor( { hpc: '10' }, 'BRL' ) ).toEqual( hpcPresetsFor( {}, 'BRL' ) );
+		expect( logClientError ).not.toHaveBeenCalled();
+	} );
+
+	it.each( [
+		[ 'hpc is not a number', { hpc: 'abc' }, 'hpc and mrc are not numbers' ],
+		[ 'mrc is not a number', { mrc: 'abc' }, 'hpc and mrc are not numbers' ],
+		[ 'hpc is below the lowest row', { hpc: '-5' }, 'is below the lowest row' ]
+	] )( 'offers the default presets when %s, and logs why', ( name, urlParams, reason ) => {
+		expect( hpcPresetsFor( urlParams ) ).toEqual( DEFAULT_USD_PRESETS );
+		expect( logClientError ).toHaveBeenCalledTimes( 1 );
+		expect( logClientError ).toHaveBeenCalledWith( expect.objectContaining( {
+			message: expect.stringContaining( reason )
+		} ) );
+	} );
+
+	it( 'prefers valid amountOptions over hpc', () => {
+		expect( hpcPresetsFor( { hpc: '10', amountOptions: '3,15,25,50,100,250,500' } ) )
+			.toEqual( [ 3, 15, 25, 50, 100, 250, 500 ] );
+		expect( logClientError ).not.toHaveBeenCalled();
+	} );
+
+	it( 'offers the hpc row when amountOptions is invalid, and logs only amountOptions', () => {
+		expect( hpcPresetsFor( { hpc: '10', amountOptions: '5,10,20' } ) ).toEqual( [ 10, 15, 20, 25, 35, 50, 100 ] );
+		expect( logClientError ).toHaveBeenCalledTimes( 1 );
+		expect( logClientError ).toHaveBeenCalledWith( expect.objectContaining( {
+			message: expect.stringContaining( 'Trying hpc or the default presets' )
+		} ) );
+	} );
+} );

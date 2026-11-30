@@ -2,6 +2,8 @@
 // so both forms suggest the same amount. Minimums are about 0.35 USD in each currency.
 const { logClientError } = require( './api.js' );
 
+const HPC_PRESET_AMOUNTS = require( './hpcAmounts.js' );
+
 const FEE_MULTIPLIER = 0.04;
 const DEFAULT_FEE_MINIMUM = 0.35;
 const FEE_MINIMUMS = {
@@ -259,12 +261,71 @@ function getPresetAmountOptions( amountOptions, currency, params ) {
 }
 
 /**
- * The preset amounts to offer as buttons: the ones from the URL when all 7 are valid, or else
- * the default presets. A new currency reloads the page without amountOptions, see PaymentForm's
+ * The donor's highest previous contribution from the 'hpc' URL parameter, or else their most
+ * recent one from 'mrc'. Like the donate wiki, parseFloat reads '25.00', and '25abc' too, as 25.
+ *
+ * @param {Object} params The page params, with 'hpc' and 'mrc' from the URL
+ * @return {number|null} null when neither is a number
+ */
+function getPreviousContribution( params ) {
+	const hpc = parseFloat( params.hpc );
+	if ( !isNaN( hpc ) ) {
+		return hpc;
+	}
+	const mrc = parseFloat( params.mrc );
+	return isNaN( mrc ) ? null : mrc;
+}
+
+/**
+ * Picks the preset amounts for a donor's previous contribution, which emails put in the URL,
+ * like adjustHPC() and pickAmountArray() in the donate wiki's MediaWiki:DonationForm.js.
+ *
+ * @param {string} currency The donation currency
+ * @param {Object} params The URL page params with maybe 'hpc', 'mrc', 'hpcCurrency'
+ * @return {number[]|null} null when the URL has no hpc or mrc, or when they can't pick
+ *  amounts for this currency: hpcCurrency is another currency, or the currency has no rows
+ * @throws {Error} Saying why hpc or mrc can't be used despite being set
+ */
+function getHpcPresetAmounts( currency, params ) {
+	if ( !params.hpc && !params.mrc ) {
+		return null;
+	}
+	const previousContribution = getPreviousContribution( params );
+	if ( previousContribution === null ) {
+		throw new Error( 'hpc and mrc are not numbers' );
+	}
+	// An amount in hpcCurrency can't pick the amounts for another currency, e.g. when the
+	// donor is geolocated somewhere else than the email expected
+	const isOtherCurrency = !!params.hpcCurrency && params.hpcCurrency !== currency;
+	const sets = HPC_PRESET_AMOUNTS[ currency ];
+	if ( isOtherCurrency || !sets ) {
+		return null;
+	}
+
+	// The last row the previous contribution reaches
+	let amounts = null;
+	for ( const [ lowestContribution, rowAmounts ] of sets.default ) {
+		if ( lowestContribution > previousContribution ) {
+			break;
+		}
+		amounts = rowAmounts;
+	}
+	if ( !amounts ) {
+		throw new Error( `${ previousContribution } is below the lowest row` );
+	}
+	return amounts;
+}
+
+/**
+ * The preset amounts to offer as buttons: the ones from amountOptions in the URL when all 7 are
+ * valid, or else the ones the donor's previous contribution (hpc or mrc) picks, or else the
+ * default presets. URL params that are there but invalid are logged, so the banner or email can
+ * be fixed. A new currency reloads the page without these URL params, see PaymentForm's
  * onCountryChange.
  *
  * @param {string} currency The donation currency
- * @param {Object} params The page params, with 'amountOptions' from the URL
+ * @param {Object} params The page params, with 'amountOptions', 'hpc', 'mrc' and 'hpcCurrency'
+ *  from the URL
  * @return {number[]}
  */
 function getPresetAmounts( currency, params ) {
@@ -272,16 +333,34 @@ function getPresetAmounts( currency, params ) {
 		try {
 			return getPresetAmountOptions( params.amountOptions, currency, params );
 		} catch ( error ) {
-			// Log the unexpected error parsing amountOptions
-			mw.log.warn( 'combowiki amountOptions not used, using default preset values.', error.message );
+			mw.log.warn( 'combowiki amountOptions not used.', error.message );
 			logClientError( {
 				// The value comes from the URL, so it is cut short in case it is long
 				message: `Invalid amountOptions '${ String( params.amountOptions ).slice( 0, 200 ) }' ` +
-					`for ${ currency }: ${ error.message }. Using the default presets.`,
-				file: 'amountHelper.vue'
+					`for ${ currency }: ${ error.message }. Trying hpc or the default presets.`,
+				file: 'amountHelper.js'
 			} );
 		}
 	}
+
+	if ( params.hpc || params.mrc ) {
+		try {
+			const hpcAmounts = getHpcPresetAmounts( currency, params );
+			if ( hpcAmounts ) {
+				return hpcAmounts;
+			}
+		} catch ( error ) {
+			mw.log.warn( 'combowiki hpc not used.', error.message );
+			logClientError( {
+				// The values come from the URL, so they are cut short in case they are long
+				message: `Invalid hpc '${ String( params.hpc ).slice( 0, 50 ) }', ` +
+					`mrc '${ String( params.mrc ).slice( 0, 50 ) }' for ${ currency }: ` +
+					`${ error.message }. Using the default presets.`,
+				file: 'amountHelper.js'
+			} );
+		}
+	}
+
 	return getDefaultPresetAmounts( currency, params.wgDonationInterfaceCurrencyRates || {} );
 }
 

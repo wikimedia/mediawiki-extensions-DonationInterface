@@ -362,7 +362,7 @@ module.exports = exports = defineComponent( {
 			url.searchParams.set( 'currency', newCurrency );
 			this.keepFrequencyInUrl( url );
 			this.keepAmountInUrl( url, previousCurrency, newCurrency );
-			this.keepAmountOptionsInUrl( url, previousCurrency, newCurrency );
+			this.keepPresetAmountParamsInUrl( url, previousCurrency, newCurrency );
 			this.redirectTargetUrl( url.toString() );
 		},
 		/**
@@ -399,17 +399,17 @@ module.exports = exports = defineComponent( {
 		},
 
 		/**
-		 * Keeps the amountOptions when the new country uses the same currency, e.g. Italy (EUR)
-		 * to Spain (EUR). They are amounts in the currency of the banner or email, e.g. 3 EUR
-		 * is not 3 JPY, so a new currency gets the default presets instead.
+		 * Keeps the URL params that pick the preset amounts when the new country uses the same
+		 * currency, e.g. Italy (EUR) to Spain (EUR). They are amounts in the currency of the
+		 * banner or email, e.g. 3 EUR is not 3 JPY, so a new currency gets the default presets instead.
 		 *
 		 * @param {URL} url
 		 * @param {string} previousCurrency
 		 * @param {string} newCurrency
 		 */
-		keepAmountOptionsInUrl( url, previousCurrency, newCurrency ) {
+		keepPresetAmountParamsInUrl( url, previousCurrency, newCurrency ) {
 			if ( newCurrency !== previousCurrency ) {
-				url.searchParams.delete( 'amountOptions' );
+				[ 'amountOptions', 'hpc', 'mrc', 'hpcCurrency' ].forEach( ( param ) => url.searchParams.delete( param ) );
 			}
 		},
 		/**

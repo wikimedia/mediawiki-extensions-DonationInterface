@@ -152,6 +152,9 @@ class Donate extends UnlistedSpecialPage {
 		$this->routingParams = [
 			'amount' => $this->donationDetails->getValue( 'amount', '0' ),
 			'amountOptions' => $this->donationDetails->getValue( 'amountOptions' ),
+			'hpc' => $this->donationDetails->getValue( 'hpc' ),
+			'hpcCurrency' => $this->donationDetails->getValue( 'hpcCurrency' ),
+			'mrc' => $this->donationDetails->getValue( 'mrc' ),
 			'country' => $country,
 			'currency' => $this->donationDetails->getValue( 'currency', 'USD' ),
 			'frequency_unit' => $this->donationDetails->getValue( 'frequency_unit', '' ),

@@ -168,8 +168,11 @@ class DataIntegrator {
 		'full_name',
 		'gateway',
 		'gclid', // conversion parameter
+		'hpc', // the donor's highest previous contribution, from emails, picks the preset amounts
+		'hpcCurrency', // the currency of hpc or mrc
 		'last_name',
 		'last_name_phonetic',
+		'mrc', // the donor's most recent contribution, used when there is no hpc
 		'opt_in',
 		'order_id',
 		'payment_method',
@@ -263,6 +266,21 @@ class DataIntegrator {
 		'uselang',
 	];
 
+	/**
+	 * Array listing all the field names that we never want to be populated from the session
+	 * on a page load.
+	 *
+	 * @var array|string[]
+	 */
+	protected static array $neverRestoreFromSession = [
+		'amount',
+		'amountOptions',
+		'country',
+		'hpc', // the donor's highest previous contribution, from emails, picks the preset amounts
+		'hpcCurrency', // the currency of hpc or mrc
+		'mrc', // the donor's most recent contribution, used when there is no hpc
+		'payment_method'
+	];
 	/**
 	 * Maps raw field names to internal field names we want to use
 	 * in the DonationDetails object.
@@ -431,16 +449,12 @@ class DataIntegrator {
 		// if the session has these values, we set them
 		$overwrite = [ 'referrer', 'contribution_tracking_id' ];
 
-		// fields that should NOT be restored from session unless explicitly provided in current request
-		// 'country' should use geolocation (ip_country) as fallback when not explicitly provided
-		$doNotRestoreFromSession = [ 'country', 'payment_method', 'amount', 'amountOptions' ];
-
 		$query_values = $this->request->getQueryValues();
 		$post_values = json_decode( $this->request->getRawInput(), true ) ?: [];
 
 		foreach ( $donorData as $key => $val ) {
 			// Skip restoring fields that should fall back to geolocation when not explicitly provided
-			if ( in_array( $key, $doNotRestoreFromSession ) ) {
+			if ( in_array( $key, self::$neverRestoreFromSession ) ) {
 				// Only use session value if it was explicitly provided in current request
 				if ( !isset( $query_values[ $key ] ) && !isset( $post_values[ $key ] ) ) {
 					continue;
