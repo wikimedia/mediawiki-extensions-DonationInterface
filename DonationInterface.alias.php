@@ -12,7 +12,8 @@ $specialPageAliases['en'] = [
 	'PaymentSettings' => [ 'PaymentSettings' ],
 	'DonorPortal' => [ 'DonorPortal' ],
 	'Donate' => [ 'Donate' ],
-	'DonateGatewayResult' => [ 'DonateGatewayResult' ]
+	'DonateGatewayResult' => [ 'DonateGatewayResult' ],
+	'Give' => [ 'Give' ]
 ];
 
 /** Arabic (العربية) */
