@@ -17,6 +17,7 @@ const params = Object.assign( {}, comboWikiConfig.params, {
 	monthlyConvertReturn: comboWikiConfig.monthlyConvertReturn || false,
 	assets_path: mw.config.get( 'assets_path' ),
 	wgDonationInterfaceMajorGiftsEmail: mw.config.get( 'wgDonationInterfaceMajorGiftsEmail' ),
+	wgDonationInterfaceProblemsEmail: mw.config.get( 'wgDonationInterfaceProblemsEmail' ),
 	wgDonationInterfaceCountries: mw.config.get( 'wgDonationInterfaceCountries' ),
 	wgDonationInterfaceCurrencyRates: mw.config.get( 'wgDonationInterfaceCurrencyRates' ),
 	DonationInterfaceThankYouPage: mw.config.get( 'DonationInterfaceThankYouPage' ),

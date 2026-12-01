@@ -48,6 +48,10 @@
 					mw.donationInterface.forms.addDebugMessage( message );
 				};
 
+				config.onBinValue = function ( binValueInfo ) {
+					mw.donationInterface.forms.setBinHash( binValueInfo.binValue );
+				};
+
 				config.onBinLookup = function ( binLookupInfo ) {
 					const message = binLookupInfo.detectedBrands && binLookupInfo.detectedBrands.length > 0 ?
 						'onBinLookup returned detected brands: ' + JSON.stringify( binLookupInfo.detectedBrands ) :
@@ -319,6 +323,9 @@
 				return 'visa-electron';
 			case 'mastercard':
 				return 'mc';
+			case 'card':
+				// When they don't give us a specific branch, just don't send a submethod
+				return '';
 			default:
 				return adyenBrandCode;
 		}

@@ -70,7 +70,12 @@ class DonateGatewayResult extends ResultSwitcher {
 			parent::displayFailPage();
 			return;
 		}
-		$this->redirectToDonate( [ 'paymentFailed' => 1 ] );
+		$this->redirectToDonate( [
+			'paymentFailed' => 1,
+			// Shown as the error reference. It can't go back as order_id,
+			// or the donor's next attempt would reuse the failed order ID.
+			'failedOrderId' => $this->adapter->getData_Unstaged_Escaped( 'order_id' ),
+		] );
 	}
 
 	private function redirectToDonate( array $outcomeParams ): void {

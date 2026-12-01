@@ -2,6 +2,11 @@
 
 const VueTestUtils = require( '@vue/test-utils' );
 
+// Keeps the client error log from posting to the API when a donation fails
+jest.mock( '../../../modules/ext.donationInterface.comboWiki/api.js', () => Object.assign(
+	{}, jest.requireActual( '../../../modules/ext.donationInterface.comboWiki/api.js' ), { logClientError: jest.fn() }
+) );
+
 const PaymentForm = require( '../../../modules/ext.donationInterface.comboWiki/views/PaymentForm.vue' );
 const PaymentMethodForm = require( '../../../modules/ext.donationInterface.comboWiki/components/PaymentMethodForm.vue' );
 const { useAppState } = require( '../../../modules/ext.donationInterface.comboWiki/composables/useAppState.js' );
@@ -23,6 +28,7 @@ const PARAMS = {
 	language: 'en',
 	monthlyConvertReturn: false,
 	wgDonationInterfaceAmountRules: { currency: 'USD', min: 1, max: 12000 },
+	wgDonationInterfaceProblemsEmail: 'donate@example.org',
 	wgDonationInterfaceCurrencyRates: { USD: 1 }
 };
 
@@ -93,5 +99,46 @@ describe( 'ComboWiki payment form after a successful donation', () => {
 			canShowMonthlyConvert: false
 		} );
 		expect( redirectTargetUrl ).toHaveBeenCalled();
+	} );
+} );
+
+describe( 'ComboWiki payment form after a donation that failed', () => {
+	// Asks the donor to contact Donor Services, with the order ID on a second line
+	const PAYMENT_FAILED = 'donate_interface-processing-error:[donate@example.org]' +
+		'<br>donate_interface-error-reference:[1336.1]';
+
+	const mountForm = () => VueTestUtils.shallowMount( PaymentForm, {
+		global: {
+			provide: { params: PARAMS },
+			stubs: { 'sms-optin': true }
+		}
+	} );
+
+	beforeEach( () => {
+		appState.clearError();
+	} );
+
+	it( 'shows the payment failed error when the API says the payment failed', async () => {
+		const wrapper = mountForm();
+		wrapper.findComponent( PaymentMethodForm ).vm.$emit( 'donationSuccess', {
+			result: { isFailed: true }
+		} );
+		expect( appState.error.value ).toBe( PAYMENT_FAILED );
+		expect( redirectTargetUrl ).not.toHaveBeenCalled();
+	} );
+
+	it( 'shows the payment failed error when the donation call errors', async () => {
+		const wrapper = mountForm();
+		wrapper.findComponent( PaymentMethodForm ).vm.$emit( 'donationError', { error: 'internal_error' } );
+		expect( appState.error.value ).toBe( PAYMENT_FAILED );
+	} );
+
+	it( 'keeps validation errors specific so the donor can fix them', async () => {
+		const wrapper = mountForm();
+		wrapper.findComponent( PaymentMethodForm ).vm.$emit( 'donationError', {
+			type: 'validation',
+			messages: [ 'Please enter a valid email address.' ]
+		} );
+		expect( appState.error.value ).toBe( 'Please enter a valid email address.' );
 	} );
 } );

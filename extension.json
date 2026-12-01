@@ -637,6 +637,8 @@
 				"combowiki-optin-yes",
 				"combowiki-optin-no",
 				"combowiki-payment-failed",
+				"donate_interface-processing-error",
+				"donate_interface-error-reference",
 				"combowiki-payment-incomplete",
 				"combowiki-monthly-convert-failed",
 				"combowiki-payment-method-heading",
