@@ -71,10 +71,10 @@ class AdyenSubmitPaymentApi extends ApiBase {
 		$className = DonationInterface::getAdapterClassForGateway( $this->gateway );
 		$this->logger = DonationLoggerFactory::getLoggerForType(
 			$className,
-			$this->contributionTrackingId . ':' . $this->orderId
+			$this->contributionTrackingId . ':' . $this->orderId . ' '
 		);
-		$this->logger->info( ' Calling submitPayment ' . WmfFramework::getIP() );
-		$this->logger->info( ' Starting payment request for: ' . $this->donationData['email'] );
+		$this->logger->info( 'Calling submitPayment ' . WmfFramework::getIP() );
+		$this->logger->info( 'Starting payment request for: ' . $this->donationData['email'] );
 		if ( $this->donationData['payment_method'] == 'applepay' ) {
 			$this->donationData['payment_method'] = 'apple';
 			$this->donationData['utm_campaign'] = 'iOS';
@@ -125,7 +125,7 @@ class AdyenSubmitPaymentApi extends ApiBase {
 		$this->donationData['utm_key'] = $this->donationData['app_install_id'];
 		$debugparams = $this->donationData;
 		unset( $debugparams['payment_token'] );
-		$this->logger->info( ' Starting submitPayment request with: ' . json_encode( $debugparams ) );
+		$this->logger->info( 'Starting submitPayment request with: ' . json_encode( $debugparams ) );
 
 		// Set up gateway
 		DonationInterface::setSmashPigProvider( $this->gateway );
@@ -142,7 +142,7 @@ class AdyenSubmitPaymentApi extends ApiBase {
 			$this->logger->info( 'Calling create payment' );
 
 			$createPaymentResponse = $paymentProvider->createPayment( $this->getCreatePaymentParams() );
-			$this->logger->info( ' Create payment response with: ' . json_encode( $createPaymentResponse->getRawResponse() ) );
+			$this->logger->info( 'Create payment response with: ' . json_encode( $createPaymentResponse->getRawResponse() ) );
 
 			if ( !$createPaymentResponse->isSuccessful() ) {
 				$this->returnError( $createPaymentResponse->getRawResponse() );
@@ -174,7 +174,7 @@ class AdyenSubmitPaymentApi extends ApiBase {
 					'currency' => $this->donationData['currency'],
 					'gateway_txn_id' => $this->gatewayTransactionId,
 				] );
-				$this->logger->info( ' Approve payment response with: ' . json_encode( $approvePaymentResponse->getRawResponse() ) );
+				$this->logger->info( 'Approve payment response with: ' . json_encode( $approvePaymentResponse->getRawResponse() ) );
 
 				if ( !$approvePaymentResponse->isSuccessful() ) {
 					$this->returnError( $approvePaymentResponse->getRawResponse() );
