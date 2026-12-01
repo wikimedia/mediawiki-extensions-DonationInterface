@@ -36,7 +36,6 @@ class Hooks implements
 							'resources/lib/vue-router/vue-router.global.prod.js';
 						$extensionDirectory = $config->get( MainConfigNames::ExtensionDirectory );
 						return new FilePath( $file,
-							$extensionDirectory . '/DonationInterface',
 							$extensionDirectory . '/DonationInterface'
 						);
 					}

@@ -202,10 +202,24 @@
 		grid-template-columns: repeat( 4, minmax( 0, 1fr ) );
 		gap: @size-2;
 
+		& > .cdx-text-input.custom-amount {
+			grid-column: span 1;
+		}
+
 		// Stretch the custom amount input to the full row height
 		& > .cdx-text-input .cdx-text-input__input {
 			height: 100%;
 			min-height: @combo-wiki-card-input-height;
+		}
+
+		// Breakpoint on mobile
+		@media screen and ( max-width: @max-width-breakpoint-mobile ) {
+			// On mobile shows 3 items per row
+			grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+
+			& > .cdx-text-input.custom-amount {
+				grid-column: span 2;
+			}
 		}
 	}
 }
@@ -709,7 +723,7 @@ select.cdx-select.combo-wiki__select {
 		& .fiedlset__button-grid {
 			grid-template-columns: repeat( 5, 1fr );
 
-			& > :last-child {
+			& > .cdx-text-input.custom-amount {
 				grid-column: span 3;
 			}
 		}

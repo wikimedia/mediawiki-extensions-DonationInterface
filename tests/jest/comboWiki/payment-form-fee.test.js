@@ -4,7 +4,8 @@ const VueTestUtils = require( '@vue/test-utils' );
 const { toRaw } = require( 'vue' );
 
 jest.mock( '../../../modules/ext.donationInterface.comboWiki/api.js', () => ( {
-	submitDonation: jest.fn( () => new Promise( () => {} ) )
+	submitDonation: jest.fn( () => new Promise( () => {} ) ),
+	logClientError: jest.fn()
 } ) );
 
 const api = require( '../../../modules/ext.donationInterface.comboWiki/api.js' );
@@ -66,6 +67,27 @@ describe( 'ComboWiki amount', () => {
 		const wrapper = await mountForm( { amount: null } );
 		expect( presetButtons( wrapper ).map( ( button ) => button.text() ) )
 			.toEqual( [ '$2.75', '$5.00', '$10.00', '$20.00', '$30.00', '$50.00', '$100.00' ] );
+	} );
+
+	it( 'offers the amounts from the amountOptions URL parameter', async () => {
+		const wrapper = await mountForm( { amount: null }, { amountOptions: '2.75,15,25,50,100,250,500' } );
+		expect( presetButtons( wrapper ).map( ( button ) => button.text() ) )
+			.toEqual( [ '$2.75', '$15.00', '$25.00', '$50.00', '$100.00', '$250.00', '$500.00' ] );
+	} );
+
+	it( 'offers the default presets when an amountOptions value is invalid, and logs it', async () => {
+		const wrapper = await mountForm( { amount: null }, { amountOptions: '2.75,15,abc,50,100,250,500' } );
+		expect( presetButtons( wrapper ).map( ( button ) => button.text() ) )
+			.toEqual( [ '$2.75', '$5.00', '$10.00', '$20.00', '$30.00', '$50.00', '$100.00' ] );
+		expect( api.logClientError ).toHaveBeenCalledWith( expect.objectContaining( {
+			message: expect.stringContaining( "'abc'" )
+		} ) );
+	} );
+
+	it( 'selects the amountOptions button matching the URL amount', async () => {
+		const wrapper = await mountForm( {}, { amount: '15.00', amountOptions: '2.75,15,25,50,100,250,500' } );
+		expect( wrapper.vm.donation.amount ).toBe( 15 );
+		expect( otherAmountInput( wrapper ).props( 'modelValue' ) ).toBe( '' );
 	} );
 
 	it( 'converts the presets into other currencies, rounded up', async () => {
@@ -305,7 +327,23 @@ describe( 'ComboWiki payment form validation before a payment method', () => {
 		expect( canSelectPaymentMethod( wrapper ) ).toBe( false );
 		expect( wrapper.vm.status.amount ).toBe( 'error' );
 		expect( mw.msg ).toHaveBeenCalledWith(
-			'donate_interface-bigamount-error', 12000, 'USD', 'benefactors@example.org', 12000
+			'donate_interface-bigamount-error', '12,000', 'USD', 'benefactors@example.org', '12,000'
+		);
+	} );
+
+	it( 'groups the digits of a maximum in a currency without cents', async () => {
+		await mountForm( {}, { currency: 'JPY', wgDonationInterfaceMajorGiftsEmail: 'benefactors@example.org' } );
+		// 12000 USD at 154 JPY
+		expect( mw.msg ).toHaveBeenCalledWith(
+			'donate_interface-bigamount-error', '1,848,000', 'JPY', 'benefactors@example.org', '12,000'
+		);
+	} );
+
+	it( 'formats the maximum with the separators of the donor\'s language', async () => {
+		await mountForm( {}, { currency: 'EUR', language: 'de', country: 'DE', wgDonationInterfaceMajorGiftsEmail: 'benefactors@example.org' } );
+		// 10412.46 EUR keeps its cents, with German separators
+		expect( mw.msg ).toHaveBeenCalledWith(
+			'donate_interface-bigamount-error', '10.412,46', 'EUR', 'benefactors@example.org', '12.000'
 		);
 	} );
 

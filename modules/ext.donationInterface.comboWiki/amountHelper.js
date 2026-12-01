@@ -1,5 +1,7 @@
 // Fee calculation ported from calculateFee() in the donate wiki's MediaWiki:DonationForm.js,
 // so both forms suggest the same amount. Minimums are about 0.35 USD in each currency.
+const { logClientError } = require( './api.js' );
+
 const FEE_MULTIPLIER = 0.04;
 const DEFAULT_FEE_MINIMUM = 0.35;
 const FEE_MINIMUMS = {
@@ -26,6 +28,8 @@ const FEE_MINIMUMS = {
 	UYU: 14.5
 };
 const BASE_USD_PRESETS = [ 2.75, 5, 10, 20, 30, 50, 100 ];
+// Banners and emails send exactly 7 amounts in 'amountOptions', one per button
+const PRESET_AMOUNTS_COUNT = 7;
 
 /**
  * @param {number|string|null} amount The donation amount, which may be typed into the other amount field
@@ -140,16 +144,18 @@ function getFeeAmount( donation, params ) {
 	return getSuggestedFee( donation.amount, donation.currency, params );
 }
 
+function getLocale( language, country ) {
+	const lang = ( language || 'en' ).split( '-' )[ 0 ];
+	return `${ lang }-${ country }`;
+}
+
 function getFormattedAmount( amount, language, currency, country = 'US' ) {
 	if ( !amount ) {
 		return '';
 	}
 
-	const lang = ( language || 'en' ).split( '-' )[ 0 ];
-	const locale = `${ lang }_${ country }`;
-
 	try {
-		return new Intl.NumberFormat( locale.replace( '_', '-' ), {
+		return new Intl.NumberFormat( getLocale( language, country ), {
 			style: 'currency',
 			currency
 		} ).format( amount );
@@ -158,7 +164,33 @@ function getFormattedAmount( amount, language, currency, country = 'US' ) {
 	}
 }
 
-function getPresetAmounts( currency, rates ) {
+/**
+ * Formats an amount with the locale's separators but no currency symbol, for messages
+ * that name the currency code themselves. A whole amount has no decimals (27,000), and
+ * any other gets as many as the currency has (10,412.40).
+ *
+ * @param {number} amount
+ * @param {string} language
+ * @param {string} currency
+ * @param {string} [country]
+ * @return {string}
+ */
+function getFormattedNumber( amount, language, currency, country = 'US' ) {
+	try {
+		const locale = getLocale( language, country );
+		const currencyDigits = new Intl.NumberFormat( locale, { style: 'currency', currency } )
+			.resolvedOptions().maximumFractionDigits;
+		const digits = Number.isInteger( Number( amount ) ) ? 0 : currencyDigits;
+		return new Intl.NumberFormat( locale, {
+			minimumFractionDigits: digits,
+			maximumFractionDigits: digits
+		} ).format( amount );
+	} catch ( e ) {
+		return String( amount );
+	}
+}
+
+function getDefaultPresetAmounts( currency, rates ) {
 	if ( !currency || currency === 'USD' || !rates[ currency ] ) {
 		return BASE_USD_PRESETS;
 	}
@@ -181,6 +213,78 @@ function getPresetAmounts( currency, rates ) {
 		return Math.ceil( converted );
 	} );
 }
+
+/**
+ * Reads the amountOptions URL parameter, such as amountOptions=2.75,15,25,50,100,250,500,
+ * which banners and emails use so the form offers the amounts they showed. The amounts are in
+ * the currency of the page, and their order is kept. It is all or nothing: one amount the form
+ * would reject means the banner or email is wrong, so none of them are used.
+ *
+ * @param {string} amountOptions The comma-separated amounts from the URL
+ * @param {string} currency
+ * @param {Object} params The page params, for the amount rules, currency rates and currencies without cents
+ * @return {number[]} Exactly 7 amounts
+ * @throws {Error} Saying why the amounts can't be used
+ */
+function getPresetAmountOptions( amountOptions, currency, params ) {
+	const options = String( amountOptions ).split( ',' ).map( ( option ) => option.trim() );
+	if ( options.length !== PRESET_AMOUNTS_COUNT ) {
+		throw new Error( `expected ${ PRESET_AMOUNTS_COUNT } amounts in amountOptions, got ${ options.length }` );
+	}
+
+	const minAmount = getMinAmount( currency, params );
+	const maxAmount = getMaxAmount( currency, params );
+
+	return options.map( ( option, index, all ) => {
+		const amount = roundLimitToCurrency( Number( option ), currency, params, Math.round );
+
+		if ( typeof amount === 'undefined' ) {
+			throw new Error( `Amount invalid: '${ option }' isn't a valid ${ currency } amount` );
+		}
+
+		// amount <= 0 is added as extra guard in case minAmount is 0 if the config not set
+		if ( amount < minAmount || amount <= 0 ) {
+			throw new Error( `Amount too small: '${ option }' ${ currency } is lower than the allowed minimum '${ minAmount }'` );
+		}
+		if ( amount > maxAmount ) {
+			throw new Error( `Amount too big: '${ option }' ${ currency } is greater than the allowed maximum '${ maxAmount }'` );
+		}
+
+		// The amount is the button's key, so it can only be offered once
+		if ( all.slice( 0, index ).some( ( previous ) => Number( previous ) === Number( option ) ) ) {
+			throw new Error( `No duplicate amounts: '${ option }' is repeated. ` );
+		}
+		return amount;
+	} );
+}
+
+/**
+ * The preset amounts to offer as buttons: the ones from the URL when all 7 are valid, or else
+ * the default presets. A new currency reloads the page without amountOptions, see PaymentForm's
+ * onCountryChange.
+ *
+ * @param {string} currency The donation currency
+ * @param {Object} params The page params, with 'amountOptions' from the URL
+ * @return {number[]}
+ */
+function getPresetAmounts( currency, params ) {
+	if ( params.amountOptions ) {
+		try {
+			return getPresetAmountOptions( params.amountOptions, currency, params );
+		} catch ( error ) {
+			// Log the unexpected error parsing amountOptions
+			mw.log.warn( 'combowiki amountOptions not used, using default preset values.', error.message );
+			logClientError( {
+				// The value comes from the URL, so it is cut short in case it is long
+				message: `Invalid amountOptions '${ String( params.amountOptions ).slice( 0, 200 ) }' ` +
+					`for ${ currency }: ${ error.message }. Using the default presets.`,
+				file: 'amountHelper.vue'
+			} );
+		}
+	}
+	return getDefaultPresetAmounts( currency, params.wgDonationInterfaceCurrencyRates || {} );
+}
+
 module.exports = {
 	getSuggestedFee,
 	getMinAmount,
@@ -189,5 +293,6 @@ module.exports = {
 	canCoverFee,
 	getFeeAmount,
 	getFormattedAmount,
+	getFormattedNumber,
 	getPresetAmounts
 };

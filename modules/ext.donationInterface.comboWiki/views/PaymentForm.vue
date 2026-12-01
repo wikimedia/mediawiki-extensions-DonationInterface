@@ -132,7 +132,8 @@ const {
 	getMinAmount,
 	getMaxAmount,
 	roundLimitToCurrency,
-	getFormattedAmount
+	getFormattedAmount,
+	getFormattedNumber
 } = require( '../amountHelper.js' );
 const { useAppState } = require( '../composables/useAppState.js' );
 const { paymentMethodMap, donateParamMap, getGateway, logClientError } = require( '../api.js' );
@@ -230,13 +231,15 @@ module.exports = exports = defineComponent( {
 		// A change of currency reloads the page, so the messages can be built once
 		const minMessage = mw.msg( 'combowiki-error-select-amount', formatAmount( amountLimits.value.min ) );
 		const rules = params.wgDonationInterfaceAmountRules;
-		// Same message and parameters as the server's Amount validation
+		// Same message and parameters as the server's Amount validation, with the
+		// amounts grouped the donor's way (27,000 in English, 27.000 in German)
+		const formatNumber = ( amount, currency ) => getFormattedNumber( amount, params.language, currency, donation.country );
 		const maxMessage = rules && rules.max ? mw.msg(
 			'donate_interface-bigamount-error',
-			amountLimits.value.max,
+			formatNumber( amountLimits.value.max, donation.currency ),
 			donation.currency,
 			params.wgDonationInterfaceMajorGiftsEmail,
-			Math.floor( getMaxAmount( 'USD', params ) )
+			formatNumber( Math.floor( getMaxAmount( 'USD', params ) ), 'USD' )
 		) : '';
 
 		const appState = useAppState();
@@ -354,6 +357,7 @@ module.exports = exports = defineComponent( {
 			url.searchParams.set( 'currency', newCurrency );
 			this.keepFrequencyInUrl( url );
 			this.keepAmountInUrl( url, previousCurrency, newCurrency );
+			this.keepAmountOptionsInUrl( url, previousCurrency, newCurrency );
 			this.redirectTargetUrl( url.toString() );
 		},
 		/**
@@ -386,6 +390,21 @@ module.exports = exports = defineComponent( {
 				url.searchParams.set( 'amount', this.donation.amount );
 			} else {
 				url.searchParams.delete( 'amount' );
+			}
+		},
+
+		/**
+		 * Keeps the amountOptions when the new country uses the same currency, e.g. Italy (EUR)
+		 * to Spain (EUR). They are amounts in the currency of the banner or email, e.g. 3 EUR
+		 * is not 3 JPY, so a new currency gets the default presets instead.
+		 *
+		 * @param {URL} url
+		 * @param {string} previousCurrency
+		 * @param {string} newCurrency
+		 */
+		keepAmountOptionsInUrl( url, previousCurrency, newCurrency ) {
+			if ( newCurrency !== previousCurrency ) {
+				url.searchParams.delete( 'amountOptions' );
 			}
 		},
 		handleDonateResult( result ) {
