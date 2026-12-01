@@ -24,7 +24,8 @@ const NEW_DONATION_PARAMS = {
 	language: 'en',
 	monthlyConvertReturn: false,
 	wgDonationInterfaceAmountRules: { currency: 'USD', min: 1, max: 12000 },
-	wgDonationInterfaceCurrencyRates: { USD: 1 }
+	wgDonationInterfaceCurrencyRates: { USD: 1 },
+	wgDonationInterfaceProblemsEmail: 'donate@example.org'
 };
 
 // Params when DonateGatewayResult sends the donor back to Special:Donate after a
@@ -98,15 +99,24 @@ describe( 'ComboWiki return after a payment that failed', () => {
 		visit( 'title=Special:Donate&paymentFailed=1&uselang=en&country=US' );
 	} );
 
-	it( 'shows the payment failed error', async () => {
-		await mountForm( NEW_DONATION_PARAMS );
-		expect( appState.error.value ).toBe( 'combowiki-payment-failed' );
+	it( 'shows the payment failed error with the failed order ID as the reference', async () => {
+		// order_id is the next attempt's, so the reference comes from failedOrderId
+		await mountForm( Object.assign( {}, NEW_DONATION_PARAMS, { failedOrderId: '1335.9' } ) );
+		expect( appState.error.value ).toBe( 'donate_interface-processing-error:[donate@example.org]' +
+			'<br>donate_interface-error-reference:[1335.9]' );
 	} );
 
-	it( 'removes the flag from the address, so a reload or Try Again gives a clean form', async () => {
+	it( 'leaves the reference out when there is no failed order ID', async () => {
 		await mountForm( NEW_DONATION_PARAMS );
+		expect( appState.error.value ).toBe( 'donate_interface-processing-error:[donate@example.org]' );
+	} );
+
+	it( 'removes the flag and failed order ID from the address, so a reload or Try Again gives a clean form', async () => {
+		visit( 'title=Special:Donate&paymentFailed=1&failedOrderId=1335.9&uselang=en&country=US' );
+		await mountForm( Object.assign( {}, NEW_DONATION_PARAMS, { failedOrderId: '1335.9' } ) );
 		const query = new URLSearchParams( window.location.search );
 		expect( query.has( 'paymentFailed' ) ).toBe( false );
+		expect( query.has( 'failedOrderId' ) ).toBe( false );
 		expect( query.get( 'uselang' ) ).toBe( 'en' );
 		expect( query.get( 'country' ) ).toBe( 'US' );
 	} );

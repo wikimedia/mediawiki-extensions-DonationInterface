@@ -160,14 +160,16 @@ class ComboWikiThreeDSecureTest extends BaseGravyTestCase {
 			);
 		$this->cardPaymentProvider->expects( $this->never() )->method( 'approvePayment' );
 
+		$orderId = $adapter->getData_Unstaged_Escaped( 'order_id' );
 		$redirect = $this->returnFromChallenge(
-			$adapter->getData_Unstaged_Escaped( 'order_id' ),
+			$orderId,
 			'authorization_failed',
 			$adapter->token_getSaltedSessionToken()
 		);
 
 		$this->assertStringContainsString( 'Special:Donate', $redirect );
 		$this->assertStringContainsString( 'paymentFailed=1', $redirect );
+		$this->assertStringContainsString( 'failedOrderId=' . urlencode( $orderId ), $redirect );
 		$this->assertStringNotContainsString( 'monthlyConvert', $redirect );
 	}
 

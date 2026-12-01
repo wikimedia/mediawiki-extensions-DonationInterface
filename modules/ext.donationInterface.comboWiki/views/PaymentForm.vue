@@ -407,11 +407,27 @@ module.exports = exports = defineComponent( {
 				url.searchParams.delete( 'amountOptions' );
 			}
 		},
+		/**
+		 * The error shown when a donation fails. It asks the donor to contact Donor Services
+		 * and gives the order ID on its own line, so they can find the donation in the logs.
+		 *
+		 * @param {string} [orderId] The failed donation's order ID. If there isn't one,
+		 *  the reference line is left out.
+		 * @return {string} HTML for ErrorDisplay
+		 */
+		paymentFailedMessage( orderId ) {
+			const message = this.$i18n( 'donate_interface-processing-error', this.params.wgDonationInterfaceProblemsEmail ).text();
+			if ( !orderId ) {
+				return message;
+			}
+			return message + '<br>' +
+				this.$i18n( 'donate_interface-error-reference', mw.html.escape( orderId ) ).text();
+		},
 		handleDonateResult( result ) {
 			const response = result.result;
 			if ( response.isFailed ) {
 				// do we want this to appear here or to pass it through
-				this.appState.setError( mw.html.escape( this.params.order_id ) + ' ' + this.$i18n( 'combowiki-payment-failed' ).text() );
+				this.appState.setError( this.paymentFailedMessage( this.params.order_id ) );
 				this.appState.setLoading( false );
 				return;
 			}
@@ -445,7 +461,7 @@ module.exports = exports = defineComponent( {
 				this.appState.setError( error.messages.join( ' ' ) );
 				return;
 			}
-			this.appState.setError( mw.html.escape( this.params.order_id ) + ' ' + this.$i18n( 'combowiki-payment-failed' ).text() );
+			this.appState.setError( this.paymentFailedMessage( this.params.order_id ) );
 			const action = 'di_donate_' + getGateway( this.donation.paymentMethod );
 			mw.log.error( action + ' failed', error, failure );
 			logClientError( {
@@ -497,7 +513,7 @@ module.exports = exports = defineComponent( {
 		}
 		// for debugging errors
 		if ( urlParams.get( 'debugError' ) ) {
-			this.appState.setError( mw.html.escape( this.params.order_id ) + ' ' + this.$i18n( 'combowiki-payment-failed' ).text() );
+			this.appState.setError( this.paymentFailedMessage( this.params.order_id ) );
 		}
 		// for debugging the loading spinner
 		if ( urlParams.get( 'debugLoading' ) ) {
@@ -506,10 +522,13 @@ module.exports = exports = defineComponent( {
 		// DonateGatewayResult sends the donor back here with paymentFailed=1 when a
 		// payment that went through a redirect (such as 3DS) fails. Show the error
 		// once and remove the flag, so a reload or Try Again gives a clean form.
+		// The reference is the failed order's ID from the redirect, as params.order_id
+		// belongs to the donor's next attempt.
 		if ( urlParams.get( 'paymentFailed' ) === '1' ) {
-			this.appState.setError( this.$i18n( 'combowiki-payment-failed' ).text() );
+			this.appState.setError( this.paymentFailedMessage( this.params.failedOrderId ) );
 			const url = new URL( window.location.href );
 			url.searchParams.delete( 'paymentFailed' );
+			url.searchParams.delete( 'failedOrderId' );
 			window.history.replaceState( {}, '', url );
 		}
 	}

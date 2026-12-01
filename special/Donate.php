@@ -479,6 +479,8 @@ class Donate extends UnlistedSpecialPage {
 				'utm_medium' => $this->donationDetails->getValue( 'utm_medium' ),
 			],
 			'monthlyConvertReturn' => $this->isMonthlyConvertReturn,
+			// Set by DonateGatewayResult when a payment that went through a redirect fails
+			'failedOrderId' => $this->getRequest()->getVal( 'failedOrderId' ),
 		] );
 		$this->addCountriesConfig( $vars );
 		$vars['DonationInterfaceThreeDecimalCurrencies'] = CurrencyRoundingHelper::$threeDecimalCurrencies;
@@ -486,6 +488,8 @@ class Donate extends UnlistedSpecialPage {
 
 		// For the over-the-maximum amount message
 		$vars['wgDonationInterfaceMajorGiftsEmail'] = $this->getConfig()->get( 'DonationInterfaceMajorGiftsEmail' );
+		// For the payment failed message
+		$vars['wgDonationInterfaceProblemsEmail'] = $this->getConfig()->get( 'DonationInterfaceProblemsEmail' );
 
 		if ( $this->getConfig()->get( 'DonationInterfaceLogClientErrors' ) ) {
 			// Read by comboWiki errorLogger.js, which only installs when this is set

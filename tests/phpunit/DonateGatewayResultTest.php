@@ -59,6 +59,9 @@ class DonateGatewayResultTest extends BaseGravyTestCase {
 
 		$this->assertStringContainsString( 'Special:Donate', $redirect );
 		$this->assertStringContainsString( 'paymentFailed=1', $redirect );
+		$this->assertStringContainsString( 'failedOrderId=123.1', $redirect );
+		// As order_id, Special:Donate would reuse it for the donor's next attempt
+		$this->assertStringNotContainsString( '&order_id=', $redirect );
 		$this->assertStringNotContainsString( 'monthlyConvert', $redirect );
 	}
 
@@ -77,6 +80,7 @@ class DonateGatewayResultTest extends BaseGravyTestCase {
 
 		$this->assertStringContainsString( 'Special:Donate', $redirect );
 		$this->assertStringContainsString( 'paymentFailed=1', $redirect );
+		$this->assertStringContainsString( 'failedOrderId=123.1', $redirect );
 	}
 
 	public function testSendsDonorToThankYouPageWhenDonationDoesNotQualifyForMonthlyConvert(): void {
