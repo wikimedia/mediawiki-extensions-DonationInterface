@@ -319,6 +319,9 @@
 				return 'visa-electron';
 			case 'mastercard':
 				return 'mc';
+			case 'card':
+				// When they don't give us a specific branch, just don't send a submethod
+				return '';
 			default:
 				return adyenBrandCode;
 		}
