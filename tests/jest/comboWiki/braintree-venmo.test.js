@@ -61,6 +61,7 @@ beforeEach( () => {
 	window.braintree.dataCollector.create.mockResolvedValue( { deviceData: 'device-data' } );
 	window.braintree.venmo.create.mockResolvedValue( venmo );
 	venmo.tokenize.mockResolvedValue( TOKENIZED );
+	window.braintree.venmo.create.mockClear();
 	walletFallback.hasValidWalletName.mockReturnValue( true );
 	walletFallback.hasValidWalletEmail.mockReturnValue( true );
 	walletFallback.showWalletFallbackFields.mockReset();
@@ -80,7 +81,7 @@ describe( 'ComboWiki Braintree Venmo setup', () => {
 			allowNewBrowserTab: true,
 			allowDesktopWebLogin: false,
 			paymentMethodUsage: 'single_use',
-			totalAmount: '25'
+			totalAmount: '25.00'
 		} ) );
 	} );
 
@@ -96,6 +97,51 @@ describe( 'ComboWiki Braintree Venmo setup', () => {
 		expect( window.braintree.venmo.create ).toHaveBeenCalledWith(
 			expect.objectContaining( { paymentMethodUsage: 'multi_use' } )
 		);
+	} );
+
+	it( 'leaves out the amount before the donor has chosen one', async () => {
+		await mountVenmo( { donation: { frequency: 'once', amount: '' } } );
+		expect( window.braintree.venmo.create.mock.calls[ 0 ][ 0 ] ).not.toHaveProperty( 'totalAmount' );
+	} );
+
+	it( 'remakes the Venmo instance with the amount the donor chooses after it loaded', async () => {
+		const wrapper = await mountVenmo( { donation: { frequency: 'once', amount: '' } } );
+		await wrapper.setProps( { donation: { frequency: 'once', amount: 10.335 } } );
+		await VueTestUtils.flushPromises();
+		expect( window.braintree.venmo.create ).toHaveBeenLastCalledWith( expect.objectContaining( {
+			paymentMethodUsage: 'single_use',
+			totalAmount: '10.34'
+		} ) );
+		await wrapper.find( 'button' ).trigger( 'click' );
+		expect( venmo.tokenize ).toHaveBeenCalled();
+	} );
+
+	it( 'remakes the Venmo instance when the donor changes the frequency', async () => {
+		const wrapper = await mountVenmo();
+		await wrapper.setProps( { donation: { frequency: 'month', amount: 10 } } );
+		await VueTestUtils.flushPromises();
+		expect( window.braintree.venmo.create ).toHaveBeenLastCalledWith(
+			expect.objectContaining( { paymentMethodUsage: 'multi_use' } )
+		);
+	} );
+
+	it( 'does not tokenize while the Venmo instance is being remade', async () => {
+		const wrapper = await mountVenmo();
+		window.braintree.venmo.create.mockReturnValue( new Promise( () => {} ) );
+		await wrapper.setProps( { donation: { frequency: 'once', amount: 20 } } );
+		await wrapper.find( 'button' ).trigger( 'click' );
+		expect( venmo.tokenize ).not.toHaveBeenCalled();
+	} );
+
+	it( 'emits the error on click when remaking the Venmo instance failed', async () => {
+		const wrapper = await mountVenmo();
+		const error = new Error( 'Venmo create failed' );
+		window.braintree.venmo.create.mockRejectedValue( error );
+		await wrapper.setProps( { donation: { frequency: 'once', amount: 20 } } );
+		await VueTestUtils.flushPromises();
+		await wrapper.find( 'button' ).trigger( 'click' );
+		expect( venmo.tokenize ).not.toHaveBeenCalled();
+		expect( wrapper.emitted( 'error' ) ).toEqual( [ [ error ] ] );
 	} );
 
 	it( 'emits an error when setup fails', async () => {
