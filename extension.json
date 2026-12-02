@@ -74,7 +74,8 @@
 				"DonationInterface.ResultPages"
 			]
 		},
-		"DonateGatewayResult": "DonateGatewayResult"
+		"DonateGatewayResult": "DonateGatewayResult",
+		"Give": "MediaWiki\\Extension\\DonationInterface\\Special\\Give"
 	},
 	"APIModules": {
 		"di_amazon_bill": "AmazonBillingApi",
@@ -1463,6 +1464,10 @@
 		"DonationInterfaceComboWikiGateways": {
 			"value": [ "adyen", "braintree", "dlocal" ],
 			"merge_strategy": "provide_default"
+		},
+		"DonationInterfaceComboWikiPercentage": {
+				"value": 0,
+				"description": "Percentage (0-100) of Special:Give traffic sent to Special:Donate (ComboWiki). The rest goes to Special:GatewayChooser."
 		},
 		"DonationInterfaceEnableReferrerFilter": {
 			"value": false
