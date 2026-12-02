@@ -96,7 +96,46 @@
 		}
 	}
 
+	let lastLoggedPayPalError = null;
+
+	/**
+	 * Logs the Braintree error code and the original error from the PayPal SDK,
+	 * which the message on the page leaves out.
+	 *
+	 * @param {Error|Object} err
+	 */
+	function logPayPalError( err ) {
+		// The SDK can pass the same error to onError and to the start() rejection
+		if ( !di.logClientError || err === lastLoggedPayPalError ) {
+			return;
+		}
+		lastLoggedPayPalError = err;
+		const original = err && err.details && err.details.originalError;
+		const urlParams = ( new URL( location.href ) ).searchParams;
+		const info = {
+			code: err && err.code,
+			type: err && err.type,
+			message: err && err.message ? err.message : String( err ),
+			originalError: original ? {
+				name: original.name,
+				message: original.message || String( original ),
+				code: original.code
+			} : null,
+			// Some browser extensions also set window.paypal
+			paypalSdkVersion: window.paypal ? ( window.paypal.version || 'no version' ) : 'not loaded',
+			hasCreateInstance: !!( window.paypal && window.paypal.createInstance ),
+			returnFromPayPal: urlParams.has( 'token' ) || urlParams.has( 'ba_token' ),
+			recurring: !!$( '#recurring' ).val()
+		};
+		di.logClientError( {
+			message: 'Braintree PayPal error: ' + JSON.stringify( info ),
+			file: 'braintree.js',
+			stack: ( original && original.stack ) || ( err && err.stack ) || undefined
+		} );
+	}
+
 	function handlePayPalError( err ) {
+		logPayPalError( err );
 		showClientSideErrorMessage( 'PayPal error: ' + ( err && err.message ? err.message : String( err ) ) );
 	}
 
