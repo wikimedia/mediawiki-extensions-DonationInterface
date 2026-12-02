@@ -103,8 +103,10 @@
 	 * which the message on the page leaves out.
 	 *
 	 * @param {Error|Object} err
+	 * @param {string|null} shownMessage key of the message shown to the donor,
+	 *  or null if the donor was shown the error message from the SDK
 	 */
-	function logPayPalError( err ) {
+	function logPayPalError( err, shownMessage ) {
 		// The SDK can pass the same error to onError and to the start() rejection
 		if ( !di.logClientError || err === lastLoggedPayPalError ) {
 			return;
@@ -125,7 +127,8 @@
 			paypalSdkVersion: window.paypal ? ( window.paypal.version || 'no version' ) : 'not loaded',
 			hasCreateInstance: !!( window.paypal && window.paypal.createInstance ),
 			returnFromPayPal: urlParams.has( 'token' ) || urlParams.has( 'ba_token' ),
-			recurring: !!$( '#recurring' ).val()
+			recurring: !!$( '#recurring' ).val(),
+			shownMessage: shownMessage
 		};
 		di.logClientError( {
 			message: 'Braintree PayPal error: ' + JSON.stringify( info ),
@@ -135,7 +138,17 @@
 	}
 
 	function handlePayPalError( err ) {
-		logPayPalError( err );
+		// Ad blockers and tracking protection can block the PayPal SDK pixel iframe (T446772)
+		const shownMessage = err && err.code === 'PAYPAL_CHECKOUT_V6_SDK_INITIALIZATION_FAILED' ?
+			'donate_interface-error-msg-paypal_sdk_blocked' :
+			null;
+		logPayPalError( err, shownMessage );
+		if ( shownMessage ) {
+			// Messages that can be used here:
+			// * donate_interface-error-msg-paypal_sdk_blocked
+			showClientSideErrorMessage( mw.message( shownMessage ).escaped() );
+			return;
+		}
 		showClientSideErrorMessage( 'PayPal error: ' + ( err && err.message ? err.message : String( err ) ) );
 	}
 

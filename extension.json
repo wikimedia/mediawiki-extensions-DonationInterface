@@ -952,6 +952,9 @@
 			"dependencies": [
 				"ext.donationInterface.forms",
 				"ext.donationInterface.walletFallback"
+			],
+			"messages": [
+				"donate_interface-error-msg-paypal_sdk_blocked"
 			]
 		},
 		"ext.donationInterface.dlocal.scripts": {
