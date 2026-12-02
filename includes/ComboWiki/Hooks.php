@@ -93,6 +93,7 @@ class Hooks implements SpecialPageBeforeExecuteHook, ApiBeforeMainHook {
 			'payment_method',
 			'payment_submethod',
 			'recurring',
+			'pay_the_fee',
 			'variant',
 			'utm_key',
 		];

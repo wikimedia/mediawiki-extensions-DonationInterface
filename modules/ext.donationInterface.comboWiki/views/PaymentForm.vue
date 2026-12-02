@@ -314,8 +314,13 @@ module.exports = exports = defineComponent( {
 			// Computed from the donation itself, so a change made just before submitting
 			// (e.g. the monthly convert modal) is charged as shown.
 			// Don't recompute if fee already computed from source (e.g banner)
-			if ( !this.feeAmount || this.params.pay_the_fee ) {
+			if ( this.params.pay_the_fee ) {
 				return this.donation;
+			}
+			if ( !this.feeAmount ) {
+				// payFee stays set when the fee can't be covered (the checkbox is hidden),
+				// and it is sent as pay_the_fee, so only keep it when the fee is charged
+				return this.donation.payFee ? Object.assign( {}, this.donation, { payFee: false } ) : this.donation;
 			}
 			const total = Math.round( ( Number( this.donation.amount ) + this.feeAmount ) * 100 ) / 100;
 			return Object.assign( {}, this.donation, { amount: total } );

@@ -2,10 +2,13 @@
 
 use MediaWiki\Api\ApiMain;
 use MediaWiki\Context\RequestContext;
+use MediaWiki\Deferred\DeferredUpdates;
+use MediaWiki\Extension\DonationInterface\ComboWiki\DataIntegrator;
 use MediaWiki\Extension\DonationInterface\ComboWiki\Hooks as ComboWikiHooks;
 use MediaWiki\Extension\DonationInterface\Special\Donate;
 use MediaWiki\Request\FauxRequest;
 use SmashPig\Core\Context;
+use SmashPig\Core\DataStores\QueueWrapper;
 
 /**
  * @group Fundraising
@@ -41,9 +44,95 @@ class ComboWikiApiTest extends DonationInterfaceApiTestCase {
 		$this->assertSame( 'payments', Context::get()->getSourceType() );
 	}
 
-	private function apiMainForParams( array $params ): ApiMain {
+	/**
+	 * A donor who loads the page as monthly and then gives one time: the
+	 * submit message must say so, or the page load's is_recurring = 1 stays
+	 * on the contribution tracking row.
+	 */
+	public function testSubmitSendsIsRecurringZeroAfterChangingToOneTime(): void {
+		$message = $this->submitAndGetTrackingMessage( [ 'recurring' => '0' ], [ 'recurring' => '1' ] );
+
+		$this->assertSame( 0, $message['is_recurring'] );
+		$this->assertSame( 'B1.combowiki.cc', $message['utm_source'] );
+	}
+
+	public function testSubmitSendsIsRecurringForRecurringDonation(): void {
+		$message = $this->submitAndGetTrackingMessage( [ 'recurring' => '1' ], [ 'recurring' => '' ] );
+
+		$this->assertSame( 1, $message['is_recurring'] );
+		$this->assertSame( 'B1.combowiki.rcc', $message['utm_source'] );
+	}
+
+	public function testSubmitSendsIsPayFeeWhenTheDonorCoversTheFee(): void {
+		$message = $this->submitAndGetTrackingMessage( [ 'pay_the_fee' => '1' ] );
+
+		$this->assertSame( 1, $message['is_pay_fee'] );
+		$this->assertSame( 'vw_1280~vh_577~time_37', $message['utm_key'] );
+		$this->assertSame( '12.00', $message['amount'] );
+	}
+
+	/**
+	 * A banner can send pay_the_fee=1, which is in the page load session. The
+	 * choice on the page replaces it.
+	 */
+	public function testSubmitSendsIsPayFeeZeroWhenTheDonorUnticksTheFee(): void {
+		$message = $this->submitAndGetTrackingMessage( [ 'pay_the_fee' => '0' ], [ 'pay_the_fee' => '1' ] );
+
+		$this->assertSame( 0, $message['is_pay_fee'] );
+	}
+
+	/**
+	 * Calls the hook for a ComboWiki donate API request, with the Donor session
+	 * that Special:Donate saved on page load.
+	 *
+	 * @param array $posted Replaces some of the donate API params
+	 * @param array $session Replaces some of the page load session values
+	 * @return array The contribution tracking message sent on submit
+	 */
+	private function submitAndGetTrackingMessage( array $posted, array $session = [] ): array {
+		$sessionDetails = array_merge( [
+			'contribution_tracking_id' => '12345',
+			'amount' => '10',
+			'currency' => 'USD',
+			'country' => 'US',
+			'ip_country' => 'US',
+			'language' => 'en',
+			'appeal' => 'JimmyQuote',
+			'gateway' => 'gravy',
+			'payment_method' => '',
+			'recurring' => '',
+			'utm_source' => 'B1.combowiki.',
+			'utm_medium' => 'sitenotice',
+			'utm_campaign' => 'C1',
+		], $session );
+		$params = array_merge( [
+			'action' => 'di_donate_gravy',
+			'result_page' => Donate::IDENTIFIER,
+			'gateway' => 'gravy',
+			'amount' => '12',
+			'currency' => 'USD',
+			'country' => 'US',
+			'payment_method' => 'cc',
+			'recurring' => '0',
+			'utm_key' => 'vw_1280~vh_577~time_37',
+		], $posted );
+		$main = $this->apiMainForParams(
+			$params,
+			[ DataIntegrator::$DONATION_DETAILS_SESSION_KEY => $sessionDetails ]
+		);
+
+		$this->newHooks()->onApiBeforeMain( $main );
+		DeferredUpdates::doUpdates();
+
+		$message = QueueWrapper::getQueue( 'contribution-tracking' )->pop();
+		$this->assertNotNull( $message, 'Expected a contribution tracking message on submit' );
+		$this->assertSame( '12345', $message['id'] );
+		return $message;
+	}
+
+	private function apiMainForParams( array $params, array $session = [] ): ApiMain {
 		$context = new RequestContext();
-		$context->setRequest( new FauxRequest( $params, true ) );
+		$context->setRequest( new FauxRequest( $params, true, $session ) );
 		$main = new ApiMain( $context );
 		return $main;
 	}

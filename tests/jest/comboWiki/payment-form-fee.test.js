@@ -264,6 +264,22 @@ describe( 'ComboWiki charged amount', () => {
 		const wrapper = await mountForm( { amount: 50, payFee: true } );
 		expect( wrapper.findComponent( PaymentMethodForm ).props( 'donation' ).amount ).toBe( 52 );
 	} );
+
+	// payFee is sent as pay_the_fee, which becomes contribution tracking is_pay_fee
+	it( 'only says the fee is paid when it is charged', async () => {
+		expect( ( await mountForm( { amount: 50, payFee: true } ) ).vm.chargedDonation.payFee ).toBe( true );
+		// The box can stay ticked when the amount goes over the maximum, which hides it
+		const overMaximum = await mountForm( { amount: 11600, payFee: true } );
+		expect( overMaximum.vm.chargedDonation.payFee ).toBe( false );
+		expect( overMaximum.vm.chargedDonation.amount ).toBe( 11600 );
+		expect( overMaximum.vm.donation.payFee ).toBe( true );
+	} );
+
+	it( 'keeps the fee choice when the URL amount already includes the fee', async () => {
+		const wrapper = await mountForm( { amount: 52, payFee: true }, { pay_the_fee: '1' } );
+		expect( wrapper.vm.chargedDonation.amount ).toBe( 52 );
+		expect( wrapper.vm.chargedDonation.payFee ).toBe( true );
+	} );
 } );
 
 describe( 'ComboWiki PayPal and Venmo submit after the monthly convert modal', () => {
@@ -287,6 +303,7 @@ describe( 'ComboWiki PayPal and Venmo submit after the monthly convert modal', (
 		);
 		expect( submitted.amount ).toBe( 10 );
 		expect( submitted.frequency ).toBe( 'month' );
+		expect( submitted.payFee ).toBe( false );
 	} );
 } );
 
