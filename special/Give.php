@@ -9,18 +9,27 @@ use MediaWiki\SpecialPage\UnlistedSpecialPage;
 
 /**
  * Splits traffic between Combowiki (Special:Donate) and the legacy
- * payments wiki flow (Special:GatewayChooser) so they can be A/B tested
+ * flow (donatewiki or Special:GatewayChooser) so they can be A/B tested.
+ *
+ * Also redirects CH / DE traffic to the chapter-specific fundraising pages.
  *
  * The share sent to ComboWiki is set with $wgDonationInterfaceComboWikiPercentage
  * (0-100). The bucket is derived from the session ID so a donor keeps seeing the
  * same flow on repeat visits. All query string parameters are passed through
- * untouched.
+ * untouched, except for country which is overwritten if invalid and we can
+ * find a better value via GeoIP.
  */
 class Give extends UnlistedSpecialPage {
 	use SeedFromSessionTrait;
 
 	public const COMBOWIKI_PAGE = 'Donate';
 	public const PAYMENTS_WIKI_PAGE = 'GatewayChooser';
+	public const REQUIRED_PARAMS_FOR_PAYMENTS = [
+		'amount',
+		'country',
+		'currency',
+		'payment_method'
+	];
 
 	public function __construct() {
 		parent::__construct( 'Give' );
@@ -42,14 +51,24 @@ class Give extends UnlistedSpecialPage {
 		if ( $country !== '' ) {
 			$params['country'] = $country;
 		}
-		return SpecialPage::getTitleFor( $this->chooseDestination() )->getLocalURL( $params );
+		return $this->chooseDestination( $params );
 	}
 
-	protected function chooseDestination(): string {
-		$percentage = (int)$this->getConfig()->get( 'DonationInterfaceComboWikiPercentage' );
+	protected function chooseDestination( array $params ): string {
+		$config = $this->getConfig();
+		$percentage = (int)$config->get( 'DonationInterfaceComboWikiPercentage' );
 		$percentage = max( 0, min( 100, $percentage ) );
 		$bucket = $this->getRandomSeed() % 100;
-		return $bucket < $percentage ? self::COMBOWIKI_PAGE : self::PAYMENTS_WIKI_PAGE;
+		if ( $bucket < $percentage ) {
+			return SpecialPage::getTitleFor( self::COMBOWIKI_PAGE )->getLocalURL( $params );
+		}
+		if ( $this->hasRequiredParametersForPayments( $params ) ) {
+			return SpecialPage::getTitleFor( self::PAYMENTS_WIKI_PAGE )->getLocalURL( $params );
+		}
+		$newDonationURL = $config->get( 'DonationInterfaceNewDonationURL' );
+		$newDonationURL .= '/w/index.php';
+		$params['title'] = 'Special:LandingPage';
+		return $newDonationURL . '?' . http_build_query( $params );
 	}
 
 	protected function getCountry( array $params ): string {
@@ -64,5 +83,11 @@ class Give extends UnlistedSpecialPage {
 		} catch ( \Exception ) {
 			return '';
 		}
+	}
+
+	protected function hasRequiredParametersForPayments( array $params ): bool {
+		$requiredParamCount = count( self::REQUIRED_PARAMS_FOR_PAYMENTS );
+		$requiredParamsPresent = array_intersect( array_keys( $params ), self::REQUIRED_PARAMS_FOR_PAYMENTS );
+		return ( count( $requiredParamsPresent ) === $requiredParamCount );
 	}
 }
