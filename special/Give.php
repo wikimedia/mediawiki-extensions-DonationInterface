@@ -2,6 +2,7 @@
 
 namespace MediaWiki\Extension\DonationInterface\Special;
 
+use GeoIp2\Database\Reader;
 use MediaWiki\Extension\DonationInterface\PageTraits\SeedFromSessionTrait;
 use Mediawiki\SpecialPage\SpecialPage;
 use MediaWiki\SpecialPage\UnlistedSpecialPage;
@@ -32,7 +33,15 @@ class Give extends UnlistedSpecialPage {
 
 	public function getRedirectUrl(): string {
 		$params = $this->getRequest()->getQueryValues();
+		$country = $this->getCountry( $params );
+		$chapterRedirects = $this->getConfig()->get( 'DonationInterfaceChapterRedirects' );
+		if ( array_key_exists( $country, $chapterRedirects ) ) {
+			return $chapterRedirects[ $country ];
+		}
 		unset( $params['title'] );
+		if ( $country !== '' ) {
+			$params['country'] = $country;
+		}
 		return SpecialPage::getTitleFor( $this->chooseDestination() )->getLocalURL( $params );
 	}
 
@@ -41,5 +50,19 @@ class Give extends UnlistedSpecialPage {
 		$percentage = max( 0, min( 100, $percentage ) );
 		$bucket = $this->getRandomSeed() % 100;
 		return $bucket < $percentage ? self::COMBOWIKI_PAGE : self::PAYMENTS_WIKI_PAGE;
+	}
+
+	protected function getCountry( array $params ): string {
+		if ( isset( $params['country'] ) && \CountryValidation::isValidIsoCode( $params['country'] ) ) {
+			return $params['country'];
+		}
+		$ipAddress = $this->getRequest()->getIP();
+		try {
+			$dbPath = $this->getConfig()->get( 'DonationInterfaceGeoIpDbPath' );
+			$reader = new Reader( $dbPath );
+			return $reader->country( $ipAddress )->country->isoCode;
+		} catch ( \Exception ) {
+			return '';
+		}
 	}
 }
