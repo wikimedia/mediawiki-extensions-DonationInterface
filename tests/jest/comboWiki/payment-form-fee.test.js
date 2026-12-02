@@ -61,6 +61,11 @@ const amountSelector = ( wrapper ) => wrapper.findComponent( AmountSelector );
 const presetButtons = ( wrapper ) => wrapper.findAllComponents( { name: 'CdxToggleButton' } );
 const otherAmountInput = ( wrapper ) => wrapper.findComponent( { name: 'CdxTextInput' } );
 const findCheckbox = ( wrapper ) => wrapper.findComponent( { name: 'CdxCheckbox' } );
+// Waits for the amount the field is cut to, which is set on the next tick
+const typeOtherAmount = async ( wrapper, value ) => {
+	await otherAmountInput( wrapper ).vm.$emit( 'update:modelValue', value );
+	await VueTestUtils.flushPromises();
+};
 
 describe( 'ComboWiki amount', () => {
 	it( 'offers the preset amounts in the donation currency', async () => {
@@ -137,6 +142,52 @@ describe( 'ComboWiki amount', () => {
 		const wrapper = await mountForm( {}, { amount: '1.20' } );
 		expect( wrapper.vm.donation.amount ).toBe( 1.2 );
 		expect( otherAmountInput( wrapper ).props( 'modelValue' ) ).toBe( '1.20' );
+	} );
+
+	it( 'cuts the other amount to cents as the donor types', async () => {
+		const wrapper = await mountForm( { amount: null } );
+		await typeOtherAmount( wrapper, '1.33333333' );
+		expect( otherAmountInput( wrapper ).props( 'modelValue' ) ).toBe( '1.33' );
+		expect( wrapper.vm.donation.amount ).toBe( 1.33 );
+	} );
+
+	it( 'drops the extra digit instead of rounding up', async () => {
+		const wrapper = await mountForm( { amount: null } );
+		await typeOtherAmount( wrapper, '1.339' );
+		expect( otherAmountInput( wrapper ).props( 'modelValue' ) ).toBe( '1.33' );
+		expect( wrapper.vm.donation.amount ).toBe( 1.33 );
+	} );
+
+	it( 'leaves an other amount that already fits the currency as typed', async () => {
+		const wrapper = await mountForm( { amount: null } );
+		await typeOtherAmount( wrapper, '1.2' );
+		expect( otherAmountInput( wrapper ).props( 'modelValue' ) ).toBe( '1.2' );
+	} );
+
+	it( 'cuts the other amount to a whole amount in currencies without cents', async () => {
+		const wrapper = await mountForm( { amount: null, currency: 'JPY' }, { currency: 'JPY' } );
+		await typeOtherAmount( wrapper, '500.9' );
+		expect( otherAmountInput( wrapper ).props( 'modelValue' ) ).toBe( '500' );
+		expect( wrapper.vm.donation.amount ).toBe( 500 );
+	} );
+
+	// Each extra decimal is cut back to the same 1.33, so Vue sees no change unless the typed
+	// value renders first. The second one is what showed 1.339 in the browser. The stubbed
+	// form only checks the value it passes down, so the field is real here.
+	it( 'keeps extra decimals off the screen as the donor keeps typing', async () => {
+		const wrapper = VueTestUtils.mount( AmountSelector, {
+			props: { currency: 'USD' },
+			global: {
+				provide: { params: PARAMS },
+				stubs: { 'country-selector': true }
+			}
+		} );
+		const input = wrapper.find( 'input' );
+		await input.setValue( '1.33' );
+		await input.setValue( '1.333' );
+		await input.setValue( '1.339' );
+		await VueTestUtils.flushPromises();
+		expect( input.element.value ).toBe( '1.33' );
 	} );
 
 	it( 'starts on the preset for an amount from the URL written with cents', async () => {

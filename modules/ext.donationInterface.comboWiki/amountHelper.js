@@ -122,6 +122,28 @@ function roundLimitToCurrency( amount, currency, params, roundingFunction ) {
 }
 
 /**
+ * Cuts off the decimals the currency doesn't have from an amount typed into the other
+ * amount field, so 1.339 is 1.33 and 500.9 JPY is 500. The server never gets more decimals
+ * than it charges, and drops them the same way in currencies without cents, see Amount::round.
+ * An amount that already fits is returned as typed, so 1.2 isn't changed to 1.20.
+ *
+ * @param {string} value What the donor typed
+ * @param {string} currency
+ * @param {Object} params The page params, for the currencies without cents
+ * @return {string}
+ */
+function limitTypedDecimals( value, currency, params ) {
+	const noDecimalCurrencies = params.DonationInterfaceNoDecimalCurrencies || [];
+	const decimals = noDecimalCurrencies.includes( currency ) ? 0 : 2;
+	const fraction = String( value ).split( '.' )[ 1 ] || '';
+	const amount = Number( value );
+	if ( fraction.length <= decimals || !isFinite( amount ) ) {
+		return value;
+	}
+	return roundLimitToCurrency( amount, currency, params, Math.floor ).toFixed( decimals );
+}
+
+/**
  * Like the donate wiki, the fee isn't offered when it would push the donation over the maximum.
  *
  * @param {number|string|null} amount
@@ -369,6 +391,7 @@ module.exports = {
 	getMinAmount,
 	getMaxAmount,
 	roundLimitToCurrency,
+	limitTypedDecimals,
 	canCoverFee,
 	getFeeAmount,
 	getFormattedAmount,

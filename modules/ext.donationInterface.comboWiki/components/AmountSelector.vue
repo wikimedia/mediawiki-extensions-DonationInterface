@@ -57,7 +57,7 @@ const { defineComponent, ref, computed, inject } = require( 'vue' );
 const { CdxToggleButton, CdxTextInput, CdxCheckbox, CdxField } = require( '@wikimedia/codex' );
 const { getAmountHeading } = require( '../frequencyOptions.js' );
 const CountrySelector = require( './CountrySelectorInline.vue' );
-const { getSuggestedFee, canCoverFee, getFormattedAmount, getPresetAmounts } = require( '../amountHelper.js' );
+const { getSuggestedFee, canCoverFee, getFormattedAmount, getPresetAmounts, limitTypedDecimals } = require( '../amountHelper.js' );
 
 module.exports = exports = defineComponent( {
 	name: 'AmountSelector',
@@ -159,7 +159,17 @@ module.exports = exports = defineComponent( {
 		},
 		setOtherAmount( value ) {
 			this.otherAmount = value;
-			const amount = value === '' ? null : Number( value );
+			// Cut off the decimals the currency doesn't have as the donor types, so 1.339 shows as 1.33
+			const limited = limitTypedDecimals( value, this.currency, this.params );
+			if ( limited !== value ) {
+				// Set once the typed value has rendered. Setting it straight away would leave
+				// the value as it was before the key press, so Vue wouldn't update the field
+				// and the extra digit would stay on screen.
+				this.$nextTick( () => {
+					this.otherAmount = limited;
+				} );
+			}
+			const amount = limited === '' ? null : Number( limited );
 			this.$emit( 'update:modelValue', amount );
 			this.$emit( 'onChange', amount );
 		}
