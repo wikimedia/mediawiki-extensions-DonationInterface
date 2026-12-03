@@ -2187,6 +2187,12 @@
 		},
 		"DonationInterfaceFraudServiceScoreRules": {
 			"value": []
+		},
+		"DonationInterfaceChapterRedirects": {
+			"value": {
+				"CH": "https://www.wikimedia.ch/donate/",
+				"DE": "https://spenden.wikimedia.de/spenden/"
+			}
 		}
 	},
 	"AutoloadNamespaces": {

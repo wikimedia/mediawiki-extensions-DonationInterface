@@ -19,7 +19,7 @@
 
 <script>
 /* global braintree */
-const { defineComponent, inject, onMounted, ref } = require( 'vue' );
+const { defineComponent, inject, onMounted, ref, watch } = require( 'vue' );
 const { hasValidWalletName, hasValidWalletEmail, showWalletFallbackFields } = require( 'ext.donationInterface.walletFallback' );
 const { CdxButton } = require( '@wikimedia/codex' );
 const MethodSubmit = require( './MethodSubmit.vue' );
@@ -117,19 +117,83 @@ module.exports = exports = defineComponent( {
 			ctx.emit( 'submit', sendData );
 		}
 
-		async function setUpVenmo() {
-			await loadScripts( config.scripts || [] );
-			const client = await braintree.client.create( { authorization: config.clientToken } );
-			deviceData = ( await braintree.dataCollector.create( { client } ) ).deviceData;
-			venmoInstance = await braintree.venmo.create( {
-				client,
+		let venmoClient = null;
+		let instanceError = null;
+		// Counts the instances made, so a slow create() can't replace a newer one
+		let instanceCount = 0;
+
+		/**
+		 * @return {Promise<Object>} The Venmo instance for the donation on the form
+		 */
+		function createInstance() {
+			const options = {
+				client: venmoClient,
 				allowDesktop: true,
 				mobileWebFallBack: true,
 				allowNewBrowserTab: true,
 				allowDesktopWebLogin: false,
-				paymentMethodUsage: getPaymentMethodUsage(),
-				totalAmount: String( props.donation.amount || '' )
+				paymentMethodUsage: getPaymentMethodUsage()
+			};
+			// Braintree rejects an empty amount, or one with more than 3 decimals
+			const amount = Number( props.donation.amount );
+			if ( amount > 0 ) {
+				options.totalAmount = amount.toFixed( 2 );
+			}
+			return braintree.venmo.create( options );
+		}
+
+		/**
+		 * Makes the instance for the donation on the form before the donor clicks, so the
+		 * click only has to call tokenize(). Braintree reads the amount and usage only when
+		 * the instance is made, and the button is drawn before the donor chooses an amount.
+		 *
+		 * @return {Promise}
+		 */
+		function prepareInstance() {
+			const count = ++instanceCount;
+			// Not tokenized while the new one is made, so it can't use the old amount
+			venmoInstance = null;
+			return createInstance().then( ( newInstance ) => {
+				if ( count === instanceCount ) {
+					venmoInstance = newInstance;
+					instanceError = null;
+				}
+			}, ( error ) => {
+				if ( count === instanceCount ) {
+					instanceError = error;
+				}
 			} );
+		}
+
+		// Remakes the instance when the donation changes. Made in setup() so Vue stops it
+		// when the component unmounts, e.g. when the donor changes the payment method;
+		// a watch made after an await isn't stopped.
+		// 'sync' so any changes made on the form are in the instance.
+		watch(
+			() => [ props.donation.frequency, props.donation.amount ],
+			() => {
+				// Until setUpVenmo() has finished, which then makes the first instance itself
+				if ( venmoClient ) {
+					prepareInstance();
+				}
+			},
+			{ flush: 'sync' }
+		);
+
+		/**
+		 * Loads the Braintree scripts and makes the instance.
+		 */
+		async function setUpVenmo() {
+			await loadScripts( config.scripts || [] );
+			const client = await braintree.client.create( { authorization: config.clientToken } );
+			deviceData = ( await braintree.dataCollector.create( { client } ) ).deviceData;
+
+			// Set last so the watch only makes instances once the client is ready
+			venmoClient = client;
+			await prepareInstance();
+			if ( instanceError ) {
+				throw instanceError;
+			}
 			ready.value = true;
 			ctx.emit( 'ready' );
 		}
@@ -143,7 +207,14 @@ module.exports = exports = defineComponent( {
 		} );
 
 		function startVenmo() {
-			if ( !donorDetailsValid() || !venmoInstance ) {
+			if ( !donorDetailsValid() ) {
+				return;
+			}
+			if ( !venmoInstance ) {
+				// Still being made, or making it failed
+				if ( instanceError ) {
+					emitError( instanceError );
+				}
 				return;
 			}
 
