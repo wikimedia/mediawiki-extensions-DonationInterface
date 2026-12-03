@@ -353,7 +353,7 @@ module.exports = exports = defineComponent( {
 			const newCurrency = countryConfig.currency || 'USD';
 
 			const url = new URL( window.location.href );
-			url.searchParams.set( 'country', this.countries[ country ].value );
+			url.searchParams.set( 'country', country );
 			url.searchParams.set( 'currency', newCurrency );
 			this.keepFrequencyInUrl( url );
 			this.keepAmountInUrl( url, previousCurrency, newCurrency );

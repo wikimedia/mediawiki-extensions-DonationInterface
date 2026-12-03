@@ -674,14 +674,16 @@ class Donate extends UnlistedSpecialPage {
 	private function addCountriesConfig( array &$vars ): void {
 		$countries = [];
 		$rawCountries = [];
-		$gatewaysOnPage = $this->getGatewaysOnPage();
 
 		$enabledConfigurations = $this->gatewayConfigurationFactory->getAllEnabledConfigurationsForVariant(
 			$this->routingParams['variant'] ?? null
 		);
 
-		// Ignore unsupported gateways' configurations like igenico/amazon/paypal_ec...
-		$enabledConfigurations = array_intersect_key( $enabledConfigurations, array_flip( $gatewaysOnPage ) );
+		// Restrict to gateways configured for ComboWiki (excludes legacy gateways like ingenico/amazon/paypal_ec)
+		// Use all ComboWiki gateways, not just those active for the current country, so the full country list
+		// is available in the dropdown regardless of which country is currently selected.
+		$comboWikiGateways = $this->getConfig()->get( 'DonationInterfaceComboWikiGateways' );
+		$enabledConfigurations = array_intersect_key( $enabledConfigurations, array_flip( $comboWikiGateways ) );
 
 		foreach ( $enabledConfigurations as $gateway => $config ) {
 			$rawCountries[] = $config['countries'];
