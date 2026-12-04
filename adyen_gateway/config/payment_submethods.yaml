@@ -119,8 +119,6 @@ sepadirectdebit:
     street_address: false
     postal_code: false
     city: false
-interac:
-  group: cc
 ach:
   group: dd
   countries:
