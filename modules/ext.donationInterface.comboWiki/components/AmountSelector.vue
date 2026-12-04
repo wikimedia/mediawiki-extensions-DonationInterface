@@ -1,7 +1,7 @@
 <template>
 	<div class="fieldset">
 		<!-- Button Stack -->
-		<cdx-field :status="status" :messages="messages">
+		<cdx-field :status="fieldStatus" :messages="fieldMessages">
 			<!-- Label -->
 			<div class="fieldset__label">
 				<p class="text text--base">
@@ -28,6 +28,7 @@
 				<!-- min and max let the arrows stop at the limits. step any, so an amount
 					with cents isn't invalid for the default step of 1 -->
 				<cdx-text-input
+					ref="otherAmountInput"
 					:model-value="otherAmount"
 					input-type="number"
 					:min="minAmount"
@@ -124,7 +125,10 @@ module.exports = exports = defineComponent( {
 			suggestedFee: computed( () => getSuggestedFee( props.modelValue, props.currency, params ) ),
 			canCoverFee: computed( () => canCoverFee( props.modelValue, props.currency, params ) ),
 			presetAmounts: computed( () => getPresetAmounts( props.currency, params ) ),
-			otherAmount: ref( '' )
+			otherAmount: ref( '' ),
+			// Whether the browser couldn't read what was typed as a number, such as
+			// 12,00.355, see setOtherAmount
+			hasBadInput: ref( false )
 		};
 	},
 	computed: {
@@ -133,10 +137,25 @@ module.exports = exports = defineComponent( {
 		},
 		formattedAmount() {
 			return ( amount ) => getFormattedAmount( amount, this.params.language, this.currency, this.country );
+		},
+		// Otherwise the form's checks would say no amount was chosen, as the amount is empty
+		fieldStatus() {
+			return this.hasBadInput ? 'error' : this.status;
+		},
+		fieldMessages() {
+			return this.hasBadInput ?
+				{ error: this.$i18n( 'donate_interface-error-msg-invalid-amount' ).text() } :
+				this.messages;
 		}
 	},
 	methods: {
 		selectAmount( value ) {
+			if ( this.hasBadInput ) {
+				// With a bad input, such as 12,00.355, the field reports an empty value, so
+				// otherAmount is already empty and Vue wouldn't clear the text on screen
+				this.nativeOtherAmountInput().value = '';
+				this.hasBadInput = false;
+			}
 			this.otherAmount = '';
 			this.$emit( 'update:modelValue', value );
 			this.$emit( 'onChange', value );
@@ -157,7 +176,17 @@ module.exports = exports = defineComponent( {
 				this.setOtherAmount( urlAmount );
 			}
 		},
+		// The input element inside the Codex field, undefined before the field is drawn
+		nativeOtherAmountInput() {
+			const field = this.$refs.otherAmountInput;
+			return field && field.$el.querySelector( 'input' );
+		},
 		setOtherAmount( value ) {
+			// Safari and Firefox let the donor type text that isn't a number, such as
+			// 12,00.355, into a number field. The field then reports an empty value, so the
+			// only sign of it is the field's validity.
+			const input = this.nativeOtherAmountInput();
+			this.hasBadInput = Boolean( input && input.validity.badInput );
 			this.otherAmount = value;
 			// Cut off the decimals the currency doesn't have as the donor types, so 1.339 shows as 1.33
 			const limited = limitTypedDecimals( value, this.currency, this.params );

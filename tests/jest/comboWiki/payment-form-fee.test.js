@@ -190,6 +190,47 @@ describe( 'ComboWiki amount', () => {
 		expect( input.element.value ).toBe( '1.33' );
 	} );
 
+	// Safari and Firefox take 12,00.355 in a number field but report it as empty. jsdom
+	// doesn't, so the field's validity is set by hand.
+	describe( 'when the browser cannot read the other amount', () => {
+		const mountSelector = ( props = {} ) => VueTestUtils.mount( AmountSelector, {
+			props: Object.assign( { currency: 'USD' }, props ),
+			global: {
+				provide: { params: PARAMS },
+				stubs: { 'country-selector': true }
+			}
+		} );
+		const typeInto = async ( input, value, badInput ) => {
+			Object.defineProperty( input.element, 'validity', { value: { badInput }, configurable: true } );
+			await input.setValue( value );
+		};
+
+		it( 'says the amount is not valid instead of asking for an amount', async () => {
+			// What the form passes down once it finds the amount empty
+			const wrapper = mountSelector( { status: 'error', messages: { error: 'combowiki-error-select-amount' } } );
+			await typeInto( wrapper.find( 'input' ), '', true );
+			expect( wrapper.text() ).toContain( 'donate_interface-error-msg-invalid-amount' );
+			expect( wrapper.text() ).not.toContain( 'combowiki-error-select-amount' );
+			expect( wrapper.emitted( 'update:modelValue' ).pop() ).toEqual( [ null ] );
+		} );
+
+		it( 'clears the message once the donor types a number', async () => {
+			const wrapper = mountSelector();
+			const input = wrapper.find( 'input' );
+			await typeInto( input, '', true );
+			await typeInto( input, '12.50', false );
+			expect( wrapper.text() ).not.toContain( 'donate_interface-error-msg-invalid-amount' );
+			expect( wrapper.emitted( 'update:modelValue' ).pop() ).toEqual( [ 12.5 ] );
+		} );
+
+		it( 'clears the message when the donor picks a preset', async () => {
+			const wrapper = mountSelector();
+			await typeInto( wrapper.find( 'input' ), '', true );
+			await wrapper.findAllComponents( { name: 'CdxToggleButton' } )[ 0 ].vm.$emit( 'update:modelValue', true );
+			expect( wrapper.text() ).not.toContain( 'donate_interface-error-msg-invalid-amount' );
+		} );
+	} );
+
 	it( 'starts on the preset for an amount from the URL written with cents', async () => {
 		const wrapper = await mountForm( {}, { amount: '10.00' } );
 		expect( wrapper.vm.donation.amount ).toBe( 10 );
