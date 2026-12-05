@@ -386,55 +386,18 @@ class CheckoutCardTest extends BaseAdyenCheckoutTestCase {
 			] );
 		}
 
+		$calls = [];
 		$this->cardPaymentProvider->expects( $this->exactly( 2 ) )
-				->method( 'createPayment' )
-				->withConsecutive( [ [
-						'amount' => '1.55',
-						'browser_info' => [
-							'language' => 'en-US',
-						],
-						'city' => 'NA',
-						'country' => 'US',
-						'currency' => 'USD',
-						'description' => 'Wikimedia Foundation',
-						'email' => 'nobody@wikimedia.org',
-						'first_name' => 'Firstname',
-						'encrypted_payment_data' => $expectedEncryptedParams,
-						'last_name' => 'Surname',
-						'order_id' => $expectedMerchantRef[1],
-						'postal_code' => '94105',
-						'return_url' => $expectedReturnUrl[1],
-						'state_province' => 'NA',
-						'street_address' => '123 Fake Street',
-						'user_ip' => '127.0.0.1'
-				] ], [ [
-					'amount' => '1.55',
-					'browser_info' => [
-						'language' => 'en-US',
-					],
-					'city' => 'NA',
-					'country' => 'US',
-					'currency' => 'USD',
-					'description' => 'Wikimedia Foundation',
-					'email' => 'nobody@wikimedia.org',
-					'first_name' => 'Firstname',
-					'encrypted_payment_data' => $expectedEncryptedParams,
-					'last_name' => 'Surname',
-					'order_id' => $expectedMerchantRef[2],
-					'postal_code' => '94105',
-					'return_url' => $expectedReturnUrl[2],
-					'state_province' => 'NA',
-					'street_address' => '123 Fake Street',
-					'user_ip' => '127.0.0.1'
-				] ] )
-				->willReturn(
-						( new CreatePaymentResponse() )
-								->setRawStatus( 'Authorized' )
-								->setStatus( FinalStatus::PENDING_POKE )
-								->setSuccessful( true )
-								->setRiskScores( [ 'avs' => 10, 'cvv' => 20 ] )
-								->setGatewayTxnId( $pspReferenceAuth )
-				);
+			->method( 'createPayment' )
+			->willReturnCallback( static function ( $createPaymentParams ) use ( &$calls, $pspReferenceAuth ) {
+				$calls[] = $createPaymentParams;
+				return ( new CreatePaymentResponse() )
+					->setRawStatus( 'Authorized' )
+					->setStatus( FinalStatus::PENDING_POKE )
+					->setSuccessful( true )
+					->setRiskScores( [ 'avs' => 10, 'cvv' => 20 ] )
+					->setGatewayTxnId( $pspReferenceAuth );
+			} );
 		$this->cardPaymentProvider->expects( $this->exactly( 2 ) )
 				->method( 'approvePayment' )
 				->with( [
@@ -454,6 +417,48 @@ class CheckoutCardTest extends BaseAdyenCheckoutTestCase {
 			$result = $gateway->doPayment();
 		}
 
+		$this->assertEquals( [
+			[
+				'amount' => '1.55',
+				'browser_info' => [
+					'language' => 'en-US',
+				],
+				'city' => 'NA',
+				'country' => 'US',
+				'currency' => 'USD',
+				'description' => 'Wikimedia Foundation',
+				'email' => 'nobody@wikimedia.org',
+				'first_name' => 'Firstname',
+				'encrypted_payment_data' => $expectedEncryptedParams,
+				'last_name' => 'Surname',
+				'order_id' => $expectedMerchantRef[1],
+				'postal_code' => '94105',
+				'return_url' => $expectedReturnUrl[1],
+				'state_province' => 'NA',
+				'street_address' => '123 Fake Street',
+				'user_ip' => '127.0.0.1'
+			], [
+				'amount' => '1.55',
+				'browser_info' => [
+					'language' => 'en-US',
+				],
+				'city' => 'NA',
+				'country' => 'US',
+				'currency' => 'USD',
+				'description' => 'Wikimedia Foundation',
+				'email' => 'nobody@wikimedia.org',
+				'first_name' => 'Firstname',
+				'encrypted_payment_data' => $expectedEncryptedParams,
+				'last_name' => 'Surname',
+				'order_id' => $expectedMerchantRef[2],
+				'postal_code' => '94105',
+				'return_url' => $expectedReturnUrl[2],
+				'state_province' => 'NA',
+				'street_address' => '123 Fake Street',
+				'user_ip' => '127.0.0.1'
+			] ],
+			$calls
+		);
 		$this->assertTrue( $result->isFailed() );
 
 		$messages = self::getAllQueueMessages();

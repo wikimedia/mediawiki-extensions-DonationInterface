@@ -132,44 +132,17 @@ class CheckoutIdealTest extends BaseAdyenCheckoutTestCase {
 		}
 
 		$redirect = 'https://checkoutshopper-test.adyen.com/checkoutshopper/checkoutPaymentRedirect?redirectData=' . $this->redirectResult;
+		$calls = [];
 		$this->idealPaymentProvider->expects( $this->exactly( 2 ) )
-				->method( 'createPayment' )
-				->withConsecutive( [ [
-					'amount' => '4.55',
-					'country' => 'NL',
-					'currency' => 'EUR',
-					'description' => 'Wikimedia Foundation',
-					'email' => 'nobody@wikimedia.org',
-					'first_name' => 'Voornaam',
-					'last_name' => 'Achternaam',
-					'order_id' => $expectedMerchantRef[1],
-					'payment_submethod' => 'rtbt_ideal',
-					'postal_code' => '0',
-					'return_url' => $expectedReturnUrl[1],
-					'street_address' => 'N0NE PROVIDED',
-					'user_ip' => '127.0.0.1'
-				] ], [ [
-					'amount' => '4.55',
-					'country' => 'NL',
-					'currency' => 'EUR',
-					'description' => 'Wikimedia Foundation',
-					'email' => 'nobody@wikimedia.org',
-					'first_name' => 'Voornaam',
-					'last_name' => 'Achternaam',
-					'order_id' => $expectedMerchantRef[2],
-					'payment_submethod' => 'rtbt_ideal',
-					'postal_code' => '0',
-					'return_url' => $expectedReturnUrl[2],
-					'street_address' => 'N0NE PROVIDED',
-					'user_ip' => '127.0.0.1'
-				] ] )
-				->willReturn(
-						( new CreatePaymentResponse() )
-								->setRawStatus( 'RedirectShopper' )
-								->setStatus( FinalStatus::PENDING )
-								->setSuccessful( true )
-								->setRedirectUrl( $redirect )
-				);
+			->method( 'createPayment' )
+			->willReturnCallback( static function ( $createPaymentParams ) use ( &$calls, $redirect ) {
+				$calls[] = $createPaymentParams;
+				return ( new CreatePaymentResponse() )
+					->setRawStatus( 'RedirectShopper' )
+					->setStatus( FinalStatus::PENDING )
+					->setSuccessful( true )
+					->setRedirectUrl( $redirect );
+			} );
 		$this->idealPaymentProvider->expects( $this->never() )
 				->method( 'approvePayment' );
 		$session = [
@@ -206,7 +179,38 @@ class CheckoutIdealTest extends BaseAdyenCheckoutTestCase {
 				$gateway->processDonorReturn( $queryString );
 			}
 		}
-
+		$this->assertEquals( [
+			[
+				'amount' => '4.55',
+				'country' => 'NL',
+				'currency' => 'EUR',
+				'description' => 'Wikimedia Foundation',
+				'email' => 'nobody@wikimedia.org',
+				'first_name' => 'Voornaam',
+				'last_name' => 'Achternaam',
+				'order_id' => $expectedMerchantRef[1],
+				'payment_submethod' => 'rtbt_ideal',
+				'postal_code' => '0',
+				'return_url' => $expectedReturnUrl[1],
+				'street_address' => 'N0NE PROVIDED',
+				'user_ip' => '127.0.0.1'
+			], [
+				'amount' => '4.55',
+				'country' => 'NL',
+				'currency' => 'EUR',
+				'description' => 'Wikimedia Foundation',
+				'email' => 'nobody@wikimedia.org',
+				'first_name' => 'Voornaam',
+				'last_name' => 'Achternaam',
+				'order_id' => $expectedMerchantRef[2],
+				'payment_submethod' => 'rtbt_ideal',
+				'postal_code' => '0',
+				'return_url' => $expectedReturnUrl[2],
+				'street_address' => 'N0NE PROVIDED',
+				'user_ip' => '127.0.0.1'
+			] ],
+			$calls
+		);
 		$this->assertTrue( $result->isFailed() );
 
 		$messages = self::getAllQueueMessages();
@@ -259,44 +263,17 @@ class CheckoutIdealTest extends BaseAdyenCheckoutTestCase {
 		}
 
 		$redirect = 'https://checkoutshopper-test.adyen.com/checkoutshopper/checkoutPaymentRedirect?redirectData=' . $this->redirectResult;
+		$calls = [];
 		$this->idealPaymentProvider->expects( $this->exactly( 2 ) )
-				->method( 'createPayment' )
-				->withConsecutive( [ [
-					'amount' => '4.55',
-					'country' => 'NL',
-					'currency' => 'EUR',
-					'description' => 'Wikimedia Foundation',
-					'email' => 'nobody@wikimedia.org',
-					'first_name' => 'Voornaam',
-					'last_name' => 'Achternaam',
-					'order_id' => $expectedMerchantRef[1],
-					'payment_submethod' => 'rtbt_ideal',
-					'postal_code' => '0',
-					'return_url' => $expectedReturnUrl[1],
-					'street_address' => 'N0NE PROVIDED',
-					'user_ip' => '127.0.0.1'
-				] ], [ [
-					'amount' => '4.55',
-					'country' => 'NL',
-					'currency' => 'EUR',
-					'description' => 'Wikimedia Foundation',
-					'email' => 'nobody@wikimedia.org',
-					'first_name' => 'Voornaam',
-					'last_name' => 'Achternaam',
-					'order_id' => $expectedMerchantRef[2],
-					'payment_submethod' => 'rtbt_ideal',
-					'postal_code' => '0',
-					'return_url' => $expectedReturnUrl[2],
-					'street_address' => 'N0NE PROVIDED',
-					'user_ip' => '127.0.0.1'
-				] ] )
-				->willReturn(
-						( new CreatePaymentResponse() )
-								->setRawStatus( 'RedirectShopper' )
-								->setStatus( FinalStatus::PENDING )
-								->setSuccessful( true )
-								->setRedirectUrl( $redirect )
-				);
+			->method( 'createPayment' )
+			->willReturnCallback( static function ( $createPaymentParams ) use ( &$calls, $redirect ) {
+				$calls[] = $createPaymentParams;
+				return ( new CreatePaymentResponse() )
+					->setRawStatus( 'RedirectShopper' )
+					->setStatus( FinalStatus::PENDING )
+					->setSuccessful( true )
+					->setRedirectUrl( $redirect );
+			} );
 		$this->idealPaymentProvider->expects( $this->never() )
 				->method( 'approvePayment' );
 
@@ -307,6 +284,38 @@ class CheckoutIdealTest extends BaseAdyenCheckoutTestCase {
 			$result = $gateway->doPayment();
 		}
 
+		$this->assertEquals( [
+			[
+				'amount' => '4.55',
+				'country' => 'NL',
+				'currency' => 'EUR',
+				'description' => 'Wikimedia Foundation',
+				'email' => 'nobody@wikimedia.org',
+				'first_name' => 'Voornaam',
+				'last_name' => 'Achternaam',
+				'order_id' => $expectedMerchantRef[1],
+				'payment_submethod' => 'rtbt_ideal',
+				'postal_code' => '0',
+				'return_url' => $expectedReturnUrl[1],
+				'street_address' => 'N0NE PROVIDED',
+				'user_ip' => '127.0.0.1'
+			], [
+				'amount' => '4.55',
+				'country' => 'NL',
+				'currency' => 'EUR',
+				'description' => 'Wikimedia Foundation',
+				'email' => 'nobody@wikimedia.org',
+				'first_name' => 'Voornaam',
+				'last_name' => 'Achternaam',
+				'order_id' => $expectedMerchantRef[2],
+				'payment_submethod' => 'rtbt_ideal',
+				'postal_code' => '0',
+				'return_url' => $expectedReturnUrl[2],
+				'street_address' => 'N0NE PROVIDED',
+				'user_ip' => '127.0.0.1'
+			] ],
+			$calls
+		);
 		$this->assertTrue( $result->isFailed() );
 
 		$messages = self::getAllQueueMessages();

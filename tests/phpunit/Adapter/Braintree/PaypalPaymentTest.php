@@ -205,34 +205,40 @@ class PaypalPaymentTest extends BaseBraintreeTestCase {
 				->setStatus( FinalStatus::COMPLETE )
 				->setSuccessful( true )
 				->setGatewayTxnId( $expectedGatewayId );
-
 		$createPaymentResponse->setDonorDetails( $donorDetailsResponse );
 
+		$calls = [];
 		$this->paypalPaymentProvider->expects( $this->exactly( 2 ) )
-				->method( 'createPayment' )
-				->withConsecutive( [ [
-					'amount' => '1.55',
-					'country' => 'US',
-					'currency' => 'USD',
-					'description' => 'Wikimedia Foundation',
-					'order_id' => $expectedMerchantRef[1],
-					'user_ip' => '127.0.0.1',
-					'payment_token' => $expectedPaymentToken
-				] ], [ [
-					'amount' => '1.55',
-					'country' => 'US',
-					'currency' => 'USD',
-					'description' => 'Wikimedia Foundation',
-					'order_id' => $expectedMerchantRef[2],
-					'user_ip' => '127.0.0.1',
-					'payment_token' => $expectedPaymentToken
-				] ] )
-				->willReturn( $createPaymentResponse );
+			->method( 'createPayment' )
+			->willReturnCallback( static function ( $createPaymentParams ) use ( &$calls, $createPaymentResponse ) {
+				$calls[] = $createPaymentParams;
+				return $createPaymentResponse;
+			} );
 
 		for ( $i = 0; $i < 3; $i++ ) {
 			$result = $gateway->doPayment();
 		}
 
+		$this->assertEquals( [
+			[
+				'amount' => '1.55',
+				'country' => 'US',
+				'currency' => 'USD',
+				'description' => 'Wikimedia Foundation',
+				'order_id' => $expectedMerchantRef[1],
+				'user_ip' => '127.0.0.1',
+				'payment_token' => $expectedPaymentToken
+			], [
+				'amount' => '1.55',
+				'country' => 'US',
+				'currency' => 'USD',
+				'description' => 'Wikimedia Foundation',
+				'order_id' => $expectedMerchantRef[2],
+				'user_ip' => '127.0.0.1',
+				'payment_token' => $expectedPaymentToken
+			] ],
+			$calls
+		);
 		$this->assertTrue( $result->isFailed() );
 
 		$messages = self::getAllQueueMessages();
@@ -304,26 +310,13 @@ class PaypalPaymentTest extends BaseBraintreeTestCase {
 
 		$createPaymentResponse->setDonorDetails( $donorDetailsResponse );
 
+		$calls = [];
 		$this->paypalPaymentProvider->expects( $this->exactly( 2 ) )
-				->method( 'createPayment' )
-				->withConsecutive( [ [
-						'amount' => '1.55',
-						'country' => 'US',
-						'currency' => 'USD',
-						'description' => 'Wikimedia Foundation',
-						'order_id' => $expectedMerchantRef[1],
-						'user_ip' => '127.0.0.1',
-						'payment_token' => $expectedPaymentToken
-				] ], [ [
-					'amount' => '1.55',
-					'country' => 'US',
-					'currency' => 'USD',
-					'description' => 'Wikimedia Foundation',
-					'order_id' => $expectedMerchantRef[2],
-					'user_ip' => '127.0.0.1',
-					'payment_token' => $expectedPaymentToken
-				] ] )
-				->willReturn( $createPaymentResponse );
+			->method( 'createPayment' )
+			->willReturnCallback( static function ( $createPaymentParams ) use ( &$calls, $createPaymentResponse ) {
+				$calls[] = $createPaymentParams;
+				return $createPaymentResponse;
+			} );
 
 		for ( $i = 1; $i <= 3; $i++ ) {
 			if ( $i === 3 ) {
@@ -332,6 +325,26 @@ class PaypalPaymentTest extends BaseBraintreeTestCase {
 			$result = $gateway->doPayment();
 		}
 
+		$this->assertEquals( [
+			[
+				'amount' => '1.55',
+				'country' => 'US',
+				'currency' => 'USD',
+				'description' => 'Wikimedia Foundation',
+				'order_id' => $expectedMerchantRef[1],
+				'user_ip' => '127.0.0.1',
+				'payment_token' => $expectedPaymentToken
+			], [
+				'amount' => '1.55',
+				'country' => 'US',
+				'currency' => 'USD',
+				'description' => 'Wikimedia Foundation',
+				'order_id' => $expectedMerchantRef[2],
+				'user_ip' => '127.0.0.1',
+				'payment_token' => $expectedPaymentToken
+			] ],
+			$calls
+		);
 		$this->assertNotEquals( 0, count( $result->getErrors() ) );
 
 		$messages = self::getAllQueueMessages();
