@@ -162,6 +162,7 @@
 	"donate_interface-error-msg-issuer_id": "banka",
 	"donate_interface-error-msg-apple_pay_unsupported": "Apple Pay v tem brskalniku ni podprt. Prosimo, uporabite brskalnik Safari in zagotovite, da je Apple Pay v vaši napravi konfiguriran, ali poskusite z enim od naših <a href=\"$1\">drugih načinov za darovanje</a>.",
 	"donate_interface-error-msg-google_pay_unsupported": "Google Pay ni na voljo. Prepričajte se, da je Google Pay konfiguriran, ali poskusite z enim od naših <a href=\"$1\">drugih načinov za doniranje</a>.",
+	"donate_interface-error-msg-paypal_sdk_blocked": "PayPal se ni mogel naložiti. Če uporabljate blokirnik oglasov ali zaščito za sledenje, dovolite paypal.com na tej strani in poskusite znova.",
 	"donate_interface-error-msg-opt_in": "Prosimo, izberite eno od e-poštnih možnosti.",
 	"donate_interface-donate-error-try-a-different-card": "Prosimo, [$1 poskusite z drugo kartico] ali uporabite enega od [$2 drugih načinov za prispevanje] ali pa nas kontaktirajte na $3",
 	"donate_interface-donate-error-try-a-different-card-html": "Poskusite z drugo kartico ali enim od naših <a href=\"$1\">drugih načinov za prispevanje</a> ali pa nas kontaktirajte na <a href=\"mailto:$2\">$2</a>",
