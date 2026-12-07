@@ -816,6 +816,18 @@
 		}
 	}
 
+	const logAndShowError = function ( e ) {
+		mw.donationInterface.validation.showErrors( {
+			general: mw.msg( 'donate_interface-error-msg-general' )
+		} );
+		let message = 'Failed to load script';
+		if ( e.srcElement && e.srcElement.src ) {
+			message += ': ' + e.srcElement.src;
+		}
+		mw.donationInterface.logClientError( {
+			message: message
+		} );
+	};
 	$( () => {
 		if ( !configFromServer ) {
 			// If the configuration has not been passed from the server, we are likely on the
@@ -830,10 +842,10 @@
 			// loadScript will display an error message when the script fails to load
 			// so we just suppress the rejection with an empty catch block here.
 			mw.donationInterface.forms.loadScript( configFromServer.googleScript )
-				.catch( () => {} );
+				.catch( logAndShowError );
 		}
 		mw.donationInterface.forms.loadScript( configFromServer.script.src, true, configFromServer.script.integrity )
 			.then( setup )
-			.catch( () => {} );
+			.catch( logAndShowError );
 	} );
 } )( jQuery, mediaWiki );

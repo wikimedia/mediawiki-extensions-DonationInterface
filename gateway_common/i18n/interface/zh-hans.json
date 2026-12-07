@@ -257,6 +257,7 @@
 	"donate_interface-error-msg-issuer_id": "银行",
 	"donate_interface-error-msg-apple_pay_unsupported": "Apple Pay不支持此浏览器。请改用Safari浏览器并确定Apple Pay有在您的设备上设好，或是尝试我们的<a href=\"$1\">别种捐款方式</a>。",
 	"donate_interface-error-msg-google_pay_unsupported": "Google Pay无法使用。请确认Google Pay有设置成功，或是改用我们的<a href=\"$1\">别种捐款方式</a>。",
+	"donate_interface-error-msg-paypal_sdk_blocked": "无法加载PayPal。如果您使用了广告拦截程序或跟踪保护，请在本页面允许paypal.com，然后重试。",
 	"donate_interface-error-msg-opt_in": "请选择电子邮件选项",
 	"donate_interface-donate-error-try-a-different-card": "请试用[$1 另外一个信用卡]或[$2 其他捐赠方法]，或者发送至$3来联络我们",
 	"donate_interface-donate-error-try-a-different-card-html": "请尝试不同的信用卡，或使用我们的<a href=\"$1\">其他支付方式</a>，或与我们联系：<a href=\"mailto:$2\">$2</a>",
