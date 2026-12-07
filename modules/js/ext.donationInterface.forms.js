@@ -261,11 +261,11 @@
 				scriptNode.crossOrigin = 'anonymous';
 			}
 			scriptNode.onload = resolve;
-			scriptNode.onerror = ( error ) => {
+			scriptNode.onerror = () => {
 				mw.donationInterface.validation.showErrors(
 					{ general: 'Could not load payment provider Javascript. Please reload or try again later.' }
 				);
-				reject( error );
+				reject( new Error( 'Failed to load script: ' + script_link ) );
 			};
 			document.body.append( scriptNode );
 		} );
@@ -406,9 +406,10 @@
 		}
 
 		// Magic to hopefully disable the spinner in case we are returned to this
-		// page via the Back button.
+		// page via the Back button. Use pagehide instead of unload to avoid
+		// blocking BFCache (unload is disallowed by Permissions Policy in Chrome).
 		$( window ).on(
-			'unload', () => {
+			'pagehide', () => {
 				// wrapped in case it is overwritten
 				di.forms.enable();
 				di.forms.enableInput();
