@@ -139,14 +139,19 @@
 
 	function handlePayPalError( err ) {
 		// Ad blockers and tracking protection can block the PayPal SDK pixel iframe (T446772)
+		const otherWaysUrl = mw.config.get( 'DonationInterfaceOtherWaysURL' ) ||
+			'https://donate.wikimedia.org/wiki/Ways_to_Give';
 		const shownMessage = err && err.code === 'PAYPAL_CHECKOUT_V6_SDK_INITIALIZATION_FAILED' ?
-			'donate_interface-error-msg-paypal_sdk_blocked' :
+			mw.message(
+				'donate_interface-error-msg-paypal_sdk_blocked',
+				otherWaysUrl
+			).plain() :
 			null;
 		logPayPalError( err, shownMessage );
 		if ( shownMessage ) {
 			// Messages that can be used here:
 			// * donate_interface-error-msg-paypal_sdk_blocked
-			showClientSideErrorMessage( mw.message( shownMessage ).escaped() );
+			showClientSideErrorMessage( shownMessage );
 			return;
 		}
 		showClientSideErrorMessage( 'PayPal error: ' + ( err && err.message ? err.message : String( err ) ) );
