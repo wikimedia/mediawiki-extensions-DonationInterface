@@ -806,7 +806,7 @@
 		},
 		"donationInterface.skinOverride": {
 			"scripts": "modules/js/skinOverride.js",
-			"dependencies": "donationInterface.skinOverrideStyles"
+			"dependencies": [ "donationInterface.skinOverrideStyles", "jquery" ]
 		},
 		"ext.donationInterface.errorLog": {
 			"scripts": "modules/js/ext.donationInterface.errorLog.js"
@@ -872,6 +872,7 @@
 				"donate_interface-error-msg-google_pay_unsupported",
 				"donate_interface-credit-card-number",
 				"donate_interface-credit-card-expiration",
+				"donate_interface-error-msg-adyen_sdk_blocked",
 				"donate_interface-cvv",
 				"donate_interface-expiry-date-field-placeholder",
 				"donate_interface-cvv-placeholder-3-digits",
@@ -911,6 +912,7 @@
 				"donate_interface-error-msg-google_pay_unsupported",
 				"donate_interface-credit-card-number",
 				"donate_interface-credit-card-expiration",
+				"donate_interface-error-msg-adyen_sdk_blocked",
 				"donate_interface-cvv",
 				"donate_interface-expiry-date-field-placeholder",
 				"donate_interface-cvv-placeholder-3-digits",

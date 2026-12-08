@@ -1,3 +1,9 @@
+/* Show the loading overlay while Adyen resources are initializing.
+   This rule is loaded with the Adyen module, before the form is interactive. */
+#overlay {
+	display: block;
+}
+
 /* Style form elements to look the same (those added by Adyen and our own).
 
    Note: Coordinate with gateway_forms/mustache/forms.css, skinOverride.css and

@@ -23,6 +23,12 @@
 		language = $( '#language' ).val(),
 		ACH_GET_DONOR_ADDRESS = true; // set false to remove address from form
 
+	// Show immediately when Adyen configuration is available. The module is loaded
+	// with the form, so this avoids waiting for the DOM-ready callback and first paint.
+	if ( configFromServer && mw.donationInterface && typeof mw.donationInterface.forms.disable === 'function' ) {
+		mw.donationInterface.forms.disable();
+	}
+
 	/**
 	 * Get extra configuration values for specific payment types
 	 *
@@ -714,7 +720,9 @@
 		if ( component instanceof GOOGLEPAY_COMPONENT ) {
 			component.isAvailable().then( () => {
 				component.mount( '#' + containerName );
+				mw.donationInterface.forms.enable();
 			} ).catch( () => {
+				mw.donationInterface.forms.enable();
 				mw.donationInterface.validation.showErrors( {
 					general: mw.message(
 						'donate_interface-error-msg-google_pay_unsupported',
@@ -746,6 +754,7 @@
 					googlePayResult.onSuccess, extraData, 'di_donate_adyen', googlePayResult.onFailure
 				);
 			} ).catch( ( err ) => {
+				mw.donationInterface.forms.enable();
 				mw.donationInterface.validation.showErrors( {
 					general: mw.msg( 'donate_interface-error-msg-general' )
 				} );
@@ -756,7 +765,9 @@
 		} else if ( component instanceof APPLEPAY_COMPONENT ) {
 			component.isAvailable().then( () => {
 				component.mount( '#' + containerName );
+				mw.donationInterface.forms.enable();
 			} ).catch( () => {
+				mw.donationInterface.forms.enable();
 				mw.donationInterface.validation.showErrors( {
 					general: mw.message(
 						'donate_interface-error-msg-apple_pay_unsupported',
@@ -791,6 +802,7 @@
 					applePayResult.onSuccess, extraData, 'di_donate_adyen', applePayResult.onFailure
 				);
 			} ).catch( ( err ) => {
+				mw.donationInterface.forms.enable();
 				mw.donationInterface.validation.showErrors( {
 					general: mw.msg( 'donate_interface-error-msg-general' )
 				} );
@@ -802,6 +814,7 @@
 			try {
 				component.mount( '#' + containerName );
 			} catch ( err ) {
+				mw.donationInterface.forms.enable();
 				mw.donationInterface.validation.showErrors( {
 					general: mw.msg( 'donate_interface-error-msg-general' )
 				} );
@@ -809,6 +822,7 @@
 			}
 			// For everything except Apple and google
 			// Pay, show our standard 'Donate' button
+			mw.donationInterface.forms.enable();
 			$( '#paymentSubmit' ).show();
 			$( '#paymentSubmitBtn' ).click( mw.util.debounce( ( evt ) => {
 				component.submit( evt );
@@ -818,16 +832,16 @@
 
 	const logAndShowError = function ( e ) {
 		mw.donationInterface.validation.showErrors( {
-			general: mw.msg( 'donate_interface-error-msg-general' )
+			general: mw.message(
+				'donate_interface-error-msg-adyen_sdk_blocked',
+				mw.config.get( 'DonationInterfaceOtherWaysURL' )
+			).plain()
 		} );
-		let message = 'Failed to load script';
-		if ( e.srcElement && e.srcElement.src ) {
-			message += ': ' + e.srcElement.src;
-		}
 		mw.donationInterface.logClientError( {
-			message: message
+			message: e.message || 'Failed to load script'
 		} );
 	};
+
 	$( () => {
 		if ( !configFromServer ) {
 			// If the configuration has not been passed from the server, we are likely on the
@@ -838,14 +852,25 @@
 			// bigger refactor than we want to do right now.
 			return;
 		}
+		mw.donationInterface.forms.disable();
+
 		if ( payment_method === 'google' ) {
-			// loadScript will display an error message when the script fails to load
-			// so we just suppress the rejection with an empty catch block here.
-			mw.donationInterface.forms.loadScript( configFromServer.googleScript )
+			mw.donationInterface.forms.loadScriptWithRetry( configFromServer.googleScript )
 				.catch( logAndShowError );
 		}
-		mw.donationInterface.forms.loadScript( configFromServer.script.src, true, configFromServer.script.integrity )
-			.then( setup )
-			.catch( logAndShowError );
+
+		mw.donationInterface.forms.loadScriptWithRetry(
+			configFromServer.script.src,
+			true,
+			configFromServer.script.integrity
+		)
+			.then( () => {
+				mw.donationInterface.forms.enable();
+				return setup();
+			} )
+			.catch( ( e ) => {
+				mw.donationInterface.forms.enable();
+				logAndShowError( e );
+			} );
 	} );
 } )( jQuery, mediaWiki );

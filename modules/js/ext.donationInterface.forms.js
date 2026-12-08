@@ -46,6 +46,33 @@
 	}
 
 	/**
+	 * Wraps loadScript with a bounded retry loop to recover from transient
+	 * network flakes or stalled script requests.
+	 *
+	 * @param {string} src
+	 * @param {boolean} [async]
+	 * @param {string} [integrity]
+	 * @param {number} [retriesLeft]
+	 * @param {number} [delayMs]
+	 * @return {Promise}
+	 */
+	function loadScriptWithRetry( src, async, integrity, retriesLeft = 2, delayMs = 600 ) {
+		return mw.donationInterface.forms.loadScript( src, async, integrity )
+			.catch( ( err ) => {
+				if ( retriesLeft <= 0 ) {
+					throw err;
+				}
+				const failedTag = document.querySelector( 'script[src="' + src + '"]' );
+				if ( failedTag ) {
+					failedTag.remove();
+				}
+				return new Promise( ( resolve ) => {
+					setTimeout( resolve, delayMs );
+				} ).then( () => loadScriptWithRetry( src, async, integrity, retriesLeft - 1, delayMs * 2 ) );
+			} );
+	}
+
+	/**
 	 * Re-enable input fields disabled with disableInput.
 	 */
 	function enableInput() {
@@ -261,11 +288,11 @@
 				scriptNode.crossOrigin = 'anonymous';
 			}
 			scriptNode.onload = resolve;
-			scriptNode.onerror = ( error ) => {
+			scriptNode.onerror = () => {
 				mw.donationInterface.validation.showErrors(
 					{ general: 'Could not load payment provider Javascript. Please reload or try again later.' }
 				);
-				reject( error );
+				reject( new Error( 'Failed to load script: ' + script_link ) );
 			};
 			document.body.append( scriptNode );
 		} );
@@ -368,6 +395,7 @@
 		getOptIn: getOptIn,
 		loadScript: loadScript,
 		loadScripts: loadScripts,
+		loadScriptWithRetry: loadScriptWithRetry,
 		loadScriptsInOrder: loadScriptsInOrder,
 		setBinHash: setBinHash,
 		validateAndSubmit: validateAndSubmit,
@@ -406,9 +434,10 @@
 		}
 
 		// Magic to hopefully disable the spinner in case we are returned to this
-		// page via the Back button.
+		// page via the Back button. Use pagehide instead of unload to avoid
+		// blocking BFCache (unload is disallowed by Permissions Policy in Chrome).
 		$( window ).on(
-			'unload', () => {
+			'pagehide', () => {
 				// wrapped in case it is overwritten
 				di.forms.enable();
 				di.forms.enableInput();
