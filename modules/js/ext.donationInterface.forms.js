@@ -46,6 +46,33 @@
 	}
 
 	/**
+	 * Wraps loadScript with a bounded retry loop to recover from transient
+	 * network flakes or stalled script requests.
+	 *
+	 * @param {string} src
+	 * @param {boolean} [async]
+	 * @param {string} [integrity]
+	 * @param {number} [retriesLeft]
+	 * @param {number} [delayMs]
+	 * @return {Promise}
+	 */
+	function loadScriptWithRetry( src, async, integrity, retriesLeft = 2, delayMs = 600 ) {
+		return mw.donationInterface.forms.loadScript( src, async, integrity )
+			.catch( ( err ) => {
+				if ( retriesLeft <= 0 ) {
+					throw err;
+				}
+				const failedTag = document.querySelector( 'script[src="' + src + '"]' );
+				if ( failedTag ) {
+					failedTag.remove();
+				}
+				return new Promise( ( resolve ) => {
+					setTimeout( resolve, delayMs );
+				} ).then( () => loadScriptWithRetry( src, async, integrity, retriesLeft - 1, delayMs * 2 ) );
+			} );
+	}
+
+	/**
 	 * Re-enable input fields disabled with disableInput.
 	 */
 	function enableInput() {
@@ -368,6 +395,7 @@
 		getOptIn: getOptIn,
 		loadScript: loadScript,
 		loadScripts: loadScripts,
+		loadScriptWithRetry: loadScriptWithRetry,
 		loadScriptsInOrder: loadScriptsInOrder,
 		setBinHash: setBinHash,
 		validateAndSubmit: validateAndSubmit,

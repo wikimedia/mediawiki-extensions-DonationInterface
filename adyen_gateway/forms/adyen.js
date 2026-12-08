@@ -3,7 +3,6 @@
 	const { hasValidWalletName, hasValidWalletEmail, showWalletFallbackFields } = require( 'ext.donationInterface.walletFallback' );
 	const { getBestApplePayContactName, mapAppleNetworkToSubmethod } = require( 'ext.donationInterface.applePayHelper' );
 	const redirectPaymentMethods = [ 'ideal' ];
-	const overlayEl = document.getElementById( 'overlay' );
 	// Adyen Web's component classes. window.AdyenWeb only exists once the Adyen
 	// script has loaded, so these are set in setAdyenComponents() from setup()
 	let CARD_COMPONENT,
@@ -26,8 +25,8 @@
 
 	// Show immediately when Adyen configuration is available. The module is loaded
 	// with the form, so this avoids waiting for the DOM-ready callback and first paint.
-	if ( configFromServer && overlayEl ) {
-		overlayEl.style.setProperty( 'display', 'block', 'important' );
+	if ( configFromServer && mw.donationInterface && typeof mw.donationInterface.forms.disable === 'function' ) {
+		mw.donationInterface.forms.disable();
 	}
 
 	/**
@@ -721,9 +720,9 @@
 		if ( component instanceof GOOGLEPAY_COMPONENT ) {
 			component.isAvailable().then( () => {
 				component.mount( '#' + containerName );
-				overlayHide();
+				mw.donationInterface.forms.enable();
 			} ).catch( () => {
-				overlayHide();
+				mw.donationInterface.forms.enable();
 				mw.donationInterface.validation.showErrors( {
 					general: mw.message(
 						'donate_interface-error-msg-google_pay_unsupported',
@@ -755,6 +754,7 @@
 					googlePayResult.onSuccess, extraData, 'di_donate_adyen', googlePayResult.onFailure
 				);
 			} ).catch( ( err ) => {
+				mw.donationInterface.forms.enable();
 				mw.donationInterface.validation.showErrors( {
 					general: mw.msg( 'donate_interface-error-msg-general' )
 				} );
@@ -765,9 +765,9 @@
 		} else if ( component instanceof APPLEPAY_COMPONENT ) {
 			component.isAvailable().then( () => {
 				component.mount( '#' + containerName );
-				overlayHide();
+				mw.donationInterface.forms.enable();
 			} ).catch( () => {
-				overlayHide();
+				mw.donationInterface.forms.enable();
 				mw.donationInterface.validation.showErrors( {
 					general: mw.message(
 						'donate_interface-error-msg-apple_pay_unsupported',
@@ -802,6 +802,7 @@
 					applePayResult.onSuccess, extraData, 'di_donate_adyen', applePayResult.onFailure
 				);
 			} ).catch( ( err ) => {
+				mw.donationInterface.forms.enable();
 				mw.donationInterface.validation.showErrors( {
 					general: mw.msg( 'donate_interface-error-msg-general' )
 				} );
@@ -813,7 +814,7 @@
 			try {
 				component.mount( '#' + containerName );
 			} catch ( err ) {
-				overlayHide();
+				mw.donationInterface.forms.enable();
 				mw.donationInterface.validation.showErrors( {
 					general: mw.msg( 'donate_interface-error-msg-general' )
 				} );
@@ -821,7 +822,7 @@
 			}
 			// For everything except Apple and google
 			// Pay, show our standard 'Donate' button
-			overlayHide();
+			mw.donationInterface.forms.enable();
 			$( '#paymentSubmit' ).show();
 			$( '#paymentSubmitBtn' ).click( mw.util.debounce( ( evt ) => {
 				component.submit( evt );
@@ -841,68 +842,6 @@
 		} );
 	};
 
-	function addResourceHints( scriptUrl ) {
-		if ( !scriptUrl ) {
-			return;
-		}
-		try {
-			const origin = new URL( scriptUrl ).origin;
-			if ( !document.querySelector( 'link[rel="preconnect"][href="' + origin + '"]' ) ) {
-				const preconnect = document.createElement( 'link' );
-				preconnect.rel = 'preconnect';
-				preconnect.href = origin;
-				preconnect.crossOrigin = 'anonymous';
-				document.head.appendChild( preconnect );
-
-				const dnsPrefetch = document.createElement( 'link' );
-				dnsPrefetch.rel = 'dns-prefetch';
-				dnsPrefetch.href = origin;
-				document.head.appendChild( dnsPrefetch );
-			}
-		} catch ( err ) {
-			// Ignore malformed URLs
-		}
-	}
-
-	/**
-	 * Wraps mw.donationInterface.forms.loadScript with a bounded retry loop
-	 * to recover from transient network flakes or ERR_TOO_MANY_RETRIES stalls.
-	 *
-	 * @param {string} src
-	 * @param {boolean} [async]
-	 * @param {string} [integrity]
-	 * @param {number} [retriesLeft]
-	 * @param {number} [delayMs]
-	 * @return {Promise}
-	 */
-	function loadScriptWithRetry( src, async, integrity, retriesLeft = 2, delayMs = 600 ) {
-		return mw.donationInterface.forms.loadScript( src, async, integrity )
-			.catch( ( err ) => {
-				if ( retriesLeft <= 0 ) {
-					throw err;
-				}
-				// Remove the failed <script> tag from DOM so the browser makes a clean request
-				const failedTag = document.querySelector( 'script[src="' + src + '"]' );
-				if ( failedTag ) {
-					failedTag.remove();
-				}
-				return new Promise( ( resolve ) => {
-					setTimeout( resolve, delayMs );
-				} ).then( () => loadScriptWithRetry( src, async, integrity, retriesLeft - 1, delayMs * 2 ) );
-			} );
-	}
-
-	function overlayHide() {
-		if ( overlayEl ) {
-			overlayEl.style.setProperty( 'display', 'none', 'important' );
-		}
-	}
-
-	function overlayShow() {
-		if ( overlayEl ) {
-			overlayEl.style.setProperty( 'display', 'block', 'important' );
-		}
-	}
 	$( () => {
 		if ( !configFromServer ) {
 			// If the configuration has not been passed from the server, we are likely on the
@@ -913,32 +852,24 @@
 			// bigger refactor than we want to do right now.
 			return;
 		}
-		overlayShow();
+		mw.donationInterface.forms.disable();
 
-		// 1. Warm up connections immediately
-		addResourceHints( configFromServer.script && configFromServer.script.src );
 		if ( payment_method === 'google' ) {
-			addResourceHints( configFromServer.googleScript );
-		}
-
-		// 2. Load Google Pay script with retries if needed
-		if ( payment_method === 'google' ) {
-			loadScriptWithRetry( configFromServer.googleScript )
+			mw.donationInterface.forms.loadScriptWithRetry( configFromServer.googleScript )
 				.catch( logAndShowError );
 		}
 
-		// 3. Load Adyen Web SDK with retries before mounting and showing #paymentSubmit
-		loadScriptWithRetry(
+		mw.donationInterface.forms.loadScriptWithRetry(
 			configFromServer.script.src,
 			true,
 			configFromServer.script.integrity
 		)
 			.then( () => {
-				overlayHide();
+				mw.donationInterface.forms.enable();
 				return setup();
 			} )
 			.catch( ( e ) => {
-				overlayHide();
+				mw.donationInterface.forms.enable();
 				logAndShowError( e );
 			} );
 	} );
