@@ -218,7 +218,7 @@
 	"donate_interface-error-msg-apple_pay_unsupported": "Apple Pay is not supported in this browser. Please use the Safari browser and ensure that Apple Pay is configured on your device, or try one of our <a href=\"$1\">other ways to give</a>.",
 	"donate_interface-error-msg-google_pay_unsupported": "Google Pay is not available. Please ensure that Google Pay is configured, or try one of our <a href=\"$1\">other ways to give</a>.",
 	"donate_interface-error-msg-paypal_sdk_blocked": "PayPal could not load. If you use an ad blocker or tracking protection, please allow paypal.com on this page and try again.",
-	"donate_interface-error-msg-adyen_sdk_blocked": "The payment form could not load. If you use an ad blocker or browser extension, please disable it on this page and reload, or try one of our <a href=\"$1\">other ways to give</a>.",
+	"donate_interface-error-msg-adyen_sdk_blocked": "The payment form was unable to load. Please try refreshing the page. If you use an ad blocker or browser extension, please disable it on this page and reload, or try one of our <a href=\"$1\">other ways to give</a>.",
 	"donate_interface-error-msg-opt_in": "Please choose an email option",
 	"donate_interface-donate-error-try-a-different-card": "Please [$1 try a different card] or one of our [$2 other ways to give] or contact us at $3",
 	"donate_interface-donate-error-try-a-different-card-html": "Please try a different card or one of our <a href=\"$1\">other ways to give</a>, or contact us at <a href=\"mailto:$2\">$2</a>",
