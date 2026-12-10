@@ -330,6 +330,14 @@ module.exports = exports = defineComponent( {
 				// The donor chose PayPal before arriving (banner or email), so go straight to PayPal
 				appState.setLoading( true );
 				startSession( 'redirect' );
+				// On success the page redirects (loading stays true). On error, loading goes
+				// false without redirecting — show the button so the donor can retry.
+				const unwatch = watch( appState.loading, ( isLoading ) => {
+					if ( !isLoading ) {
+						unwatch();
+						ready.value = true;
+					}
+				} );
 				return;
 			}
 			ready.value = true;
