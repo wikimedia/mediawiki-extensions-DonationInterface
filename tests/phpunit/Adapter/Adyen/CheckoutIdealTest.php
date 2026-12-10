@@ -112,6 +112,9 @@ class CheckoutIdealTest extends BaseAdyenCheckoutTestCase {
 	 * when the cached attempt count hits the IP Velocity Threshold.
 	 */
 	public function testDoPaymentIdealMultipleAttempt() {
+		# Temporarily skipping on PHP8.4 / MW1.47 till we can adapt the FauxRequest
+		# session handling
+		$this->markTestSkippedIfPhp( '>', '8.3' );
 		$threshold = 2;
 		$this->setMwGlobalsForIPVelocityFilterTest( $threshold );
 		$init = $this->getTestDonorIdealData();

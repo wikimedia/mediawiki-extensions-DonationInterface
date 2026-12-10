@@ -109,6 +109,7 @@ $wgDonationInterfaceGatewayAdapters = [
  */
 /** DonationInterface General Settings */
 $wgDonationInterfaceTest = true;
+
 $wgDonationInterfaceMerchantID = 'test';
 
 $wgDonationInterfaceThankYouPage = 'https://donate.wikimedia.org/wiki/Thank_You';

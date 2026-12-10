@@ -13,6 +13,11 @@ class Hooks implements
 	ResourceLoaderRegisterModulesHook
 {
 	public function onResourceLoaderRegisterModules( ResourceLoader $resourceLoader ): void {
+		// MediaWiki 1.47 and later has vue-router in core. Remove this hook and
+		// resources/lib/vue-router/ when support for 1.43 stops.
+		if ( $resourceLoader->isModuleRegistered( 'vue-router' ) ) {
+			return;
+		}
 		$resourceLoader->register( [
 			'vue-router' => [
 			'packageFiles' => [

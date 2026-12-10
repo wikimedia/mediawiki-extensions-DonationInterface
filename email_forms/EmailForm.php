@@ -162,9 +162,13 @@ class EmailForm {
 			'template_path' => $templatePath,
 			'help_email' => $wgDonationInterfaceEmailFormHelpEmail,
 			'recurring_donation_url' => $wgDonationInterfaceRecurringDonateURL,
-			'action' => $context->getRequest()->getFullRequestURL(),
 			'policy_url' => $this->getPolicyUrl( $languageCode ),
 		];
+		try {
+			$templateParams['action'] = $context->getRequest()->getFullRequestURL();
+		} catch ( Exception ) {
+			// Suppress exception when request URL is not set
+		}
 		return $templateParams;
 	}
 

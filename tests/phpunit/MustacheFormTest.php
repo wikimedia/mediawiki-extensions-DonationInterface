@@ -21,7 +21,6 @@ use MediaWiki\Output\OutputPage;
 use MediaWiki\OutputTransform\OutputTransformPipeline;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\ParserFactory;
-use MediaWiki\Parser\ParserOptions;
 use MediaWiki\Parser\ParserOutput;
 use MediaWiki\Title\Title;
 
@@ -45,9 +44,6 @@ class MustacheFormTest extends DonationInterfaceTestCase {
 		$outputPage = $this->getMockBuilder( OutputPage::class )
 			->disableOriginalConstructor()
 			->getMock();
-
-		$outputPage->method( 'parserOptions' )
-			->willReturn( ParserOptions::newFromAnon() );
 
 		$outputPage->method( 'getTitle' )
 			->willReturn( Title::newFromText( 'test' ) );

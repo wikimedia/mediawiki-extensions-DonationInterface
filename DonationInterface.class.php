@@ -3,6 +3,8 @@
 use SmashPig\Core\Context;
 use SmashPig\Core\GlobalConfiguration;
 use SmashPig\Core\ProviderConfiguration;
+use SmashPig\Tests\TestingContext;
+use SmashPig\Tests\TestingGlobalConfiguration;
 
 class DonationInterface {
 	/**
@@ -36,8 +38,15 @@ class DonationInterface {
 		$wgDonationInterfaceErrorTemplate = __DIR__ . '/gateway_forms/mustache/error_form.html.mustache';
 
 		// Initialize the SmashPig context
-		$spConfig = GlobalConfiguration::create();
-		Context::init( $spConfig );
+		if ( defined( 'MW_PHPUNIT_TEST' ) ) {
+			// @phan-suppress-next-line PhanUndeclaredClassMethod seems to ignore these test classes
+			$testingSmashPigConfig = TestingGlobalConfiguration::create();
+			// @phan-suppress-next-line PhanUndeclaredClassMethod seems to ignore these test classes
+			TestingContext::init( $testingSmashPigConfig );
+		} else {
+			$spConfig = GlobalConfiguration::create();
+			Context::init( $spConfig );
+		}
 		$context = Context::get();
 		$context->setSourceName( 'DonationInterface' );
 		$context->setSourceType( $wgDonationInterfaceMessageSourceType );
