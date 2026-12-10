@@ -4,6 +4,7 @@
 			"Anzx",
 			"Dimension10",
 			"Nayvik",
+			"Srf123",
 			"VASANTH S.N.",
 			"~aanzx",
 			"ಮಲ್ನಾಡಾಚ್ ಕೊಂಕ್ಣೊ"
@@ -18,7 +19,7 @@
 	"donate_interface-donor-first_name": "ಮೊದಲ ಹೆಸರು",
 	"donate_interface-donor-last_name": "ಕೊನೆಯ ಹೆಸರು",
 	"donate_interface-donor-street_address": "ರಸ್ತೆ",
-	"donate_interface-donor-street-number": "ಸಂಖ್ಯೆ",
+	"donate_interface-donor-street-number": "ಮನೆ ಸಂಖ್ಯೆ",
 	"donate_interface-donor-city": "ನಗರ:",
 	"donate_interface-donor-state_province": "ರಾಜ್ಯ",
 	"donate_interface-donor-country": "ದೇಶ/ಪ್ರದೇಶ",
@@ -28,5 +29,6 @@
 	"donate_interface-error-msg-account_name": "ಖಾತೆಯ ಹೆಸರು",
 	"donate_interface-error-msg-account_number": "ಖಾತೆಯ ಸಂಖ್ಯೆ",
 	"donate_interface-error-msg-issuer_id": "ಬ್ಯಾಂಕ್",
-	"donate_interface-emailpreferences-thank-you-title": "ಧನ್ಯವಾದಗಳು"
+	"donate_interface-cancel": "ರದ್ದುಮಾಡಿ",
+	"donate_interface-emailpreferences-thank-you-title": "ನಿಮ್ಮ ಇ-ಅಂಚೆ ವಿಳಾಸವನ್ನು ಖಚಿತಪಡಿಸಿದ್ದಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು."
 }
