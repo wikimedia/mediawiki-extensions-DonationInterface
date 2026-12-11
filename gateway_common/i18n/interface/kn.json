@@ -6,7 +6,8 @@
 			"Nayvik",
 			"VASANTH S.N.",
 			"~aanzx",
-			"ಮಲ್ನಾಡಾಚ್ ಕೊಂಕ್ಣೊ"
+			"ಮಲ್ನಾಡಾಚ್ ಕೊಂಕ್ಣೊ",
+			"Srf123"
 		]
 	},
 	"donate_interface": "ವಿಕಿಮೀಡಿಯ ಬೆಂಬಲಿಸಿ",
@@ -32,7 +33,7 @@
 	"donate_interface-donor-mname": "ಮಧ್ಯದ ಹೆಸರು",
 	"donate_interface-donor-last_name": "ಕೊನೆಯ ಹೆಸರು",
 	"donate_interface-donor-street_address": "ರಸ್ತೆ",
-	"donate_interface-donor-street-number": "ಸಂಖ್ಯೆ",
+	"donate_interface-donor-street-number": "ಮನೆ ಸಂಖ್ಯೆ",
 	"donate_interface-donor-city": "ನಗರ:",
 	"donate_interface-donor-island": "ದ್ವೀಪ",
 	"donate_interface-donor-state_province": "ರಾಜ್ಯ",
@@ -53,8 +54,9 @@
 	"donate_interface-address-1": "ವಿಳಾಸ ೧",
 	"donate_interface-address-2": "ವಿಳಾಸ ೨",
 	"donate_interface-country": "ದೇಶ",
+	"donate_interface-cancel": "ರದ್ದುಮಾಡಿ",
 	"donate_interface-optional": "ಐಚ್ಛಿಕ",
 	"donate_interface-dd-bank_name": "ಬ್ಯಾಂಕ್ ಹೆಸರು",
 	"donate_interface-statement": "ವಿಕಿಮೀಡಿಯ $1",
-	"donate_interface-emailpreferences-thank-you-title": "ಧನ್ಯವಾದಗಳು"
+	"donate_interface-emailpreferences-thank-you-title": "ನಿಮ್ಮ ಇ-ಅಂಚೆ ವಿಳಾಸವನ್ನು ಖಚಿತಪಡಿಸಿದ್ದಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು."
 }

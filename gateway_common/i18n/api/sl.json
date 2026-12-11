@@ -49,6 +49,7 @@
 	"apihelp-logPaymentsFormError-param-col": "Stolpec, v katerem je prišlo do napake",
 	"apihelp-logPaymentsFormError-param-userAgent": "Niz uporabniškega agenta brskalnika",
 	"apihelp-logPaymentsFormError-param-stack": "Sled sklada napak, če je na voljo",
+	"apihelp-requestCancelRecurring-param-reason": "razlog za preklic",
 	"apihelp-di_donate_adyen-summary": "Ta API je za Adyen",
 	"apihelp-di_donate_dlocal-summary": "Ta API je za Dlocal",
 	"apihelp-di_donate_braintree-summary": "Ta API je za Braintree",
