@@ -70,7 +70,14 @@
 							:disabled="disabled"
 							@click="chooseMethod( method )"
 						>
-							{{ paymentMethodConfig[method].label }}
+							<component
+								:is="paymentMethodConfig[method].labelComponent"
+								v-if="paymentMethodConfig[method].labelComponent"
+								v-bind="paymentMethodConfig[method].labelProps || {}"
+							></component>
+							<template v-if="paymentMethodConfig[method].label">
+								{{ paymentMethodConfig[method].label }}
+							</template>
 						</cdx-button>
 					</div>
 				</div>
@@ -150,6 +157,7 @@ const AdyenSEPA = require( './AdyenSEPA.vue' );
 const BraintreePayPal = require( './BraintreePayPal.vue' );
 const BraintreeVenmo = require( './BraintreeVenmo.vue' );
 const AdyenApplePayComponent = require( './AdyenApplePayComponent.vue' );
+const CreditCardIcons = require( './CreditCardIcons.vue' );
 const { useAppState } = require( '../composables/useAppState.js' );
 
 // How long the one-click buttons wait for the slowest wallet before showing anyway
@@ -171,7 +179,8 @@ module.exports = exports = defineComponent( {
 		'braintree-venmo-form': BraintreeVenmo,
 		'sepa-form': SEPAComponent,
 		'adyen-sepa-form': AdyenSEPA,
-		'adyen-applepay-form': AdyenApplePayComponent
+		'adyen-applepay-form': AdyenApplePayComponent,
+		'credit-card-icons': CreditCardIcons
 	},
 	props: {
 		donation: {
@@ -194,6 +203,10 @@ module.exports = exports = defineComponent( {
 		const params = inject( 'params' );
 		const formFieldsForMethod = ( params.DonationInterfaceFormFields || {} ).method || {};
 		const rulesForMethod = ( params.DonateValidationRules || {} ).method || {};
+
+		const adyenSchemeMethod = ( ( ( params.adyenConfiguration || {} ).paymentMethodsResponse || {} ).paymentMethods || [] )
+			.find( ( m ) => m.type === 'scheme' );
+		const adyenCardBrands = adyenSchemeMethod ? adyenSchemeMethod.brands : [];
 
 		/**
 		 * @param {string} paymentMethod ComboWiki payment option as defined in paymentMethodConfig
@@ -380,7 +393,8 @@ module.exports = exports = defineComponent( {
 			},
 			adyen_card: {
 				heading: mw.message( 'combowiki-selected-method-heading-card' ).text(),
-				label: mw.message( 'combowiki-method-card' ).text(),
+				labelComponent: 'credit-card-icons',
+				labelProps: { brands: adyenCardBrands },
 				component: 'adyen-card-form',
 				gateway: 'adyen',
 				error: onError,
