@@ -313,10 +313,7 @@ module.exports = exports = defineComponent( {
 			// What the payment methods charge, which includes the fee when the donor opts in.
 			// Computed from the donation itself, so a change made just before submitting
 			// (e.g. the monthly convert modal) is charged as shown.
-			// Don't recompute if fee already computed from source (e.g banner)
-			if ( this.params.pay_the_fee ) {
-				return this.donation;
-			}
+			// An amount from the URL never includes the fee: pay_the_fee=1 only ticks the box.
 			if ( !this.feeAmount ) {
 				// payFee stays set when the fee can't be covered (the checkbox is hidden),
 				// and it is sent as pay_the_fee, so only keep it when the fee is charged

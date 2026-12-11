@@ -275,10 +275,40 @@ describe( 'ComboWiki charged amount', () => {
 		expect( overMaximum.vm.donation.payFee ).toBe( true );
 	} );
 
-	it( 'keeps the fee choice when the URL amount already includes the fee', async () => {
-		const wrapper = await mountForm( { amount: 52, payFee: true }, { pay_the_fee: '1' } );
-		expect( wrapper.vm.chargedDonation.amount ).toBe( 52 );
+} );
+
+// A banner sends the amount the donor chose, and pay_the_fee=1 when they ticked the fee box
+describe( 'ComboWiki pay_the_fee from the URL', () => {
+	const fromBanner = { amount: '10', pay_the_fee: '1' };
+
+	it( 'ticks the box and adds the fee to the URL amount', async () => {
+		const wrapper = await mountForm( {}, fromBanner );
+		expect( findCheckbox( wrapper ).props( 'modelValue' ) ).toBe( true );
+		expect( wrapper.vm.chargedDonation.amount ).toBe( 10.4 );
 		expect( wrapper.vm.chargedDonation.payFee ).toBe( true );
+	} );
+
+	it( 'charges the URL amount without the fee when the donor unticks the box', async () => {
+		const wrapper = await mountForm( {}, fromBanner );
+		await findCheckbox( wrapper ).vm.$emit( 'update:modelValue', false );
+		expect( wrapper.vm.chargedDonation.amount ).toBe( 10 );
+		expect( wrapper.vm.chargedDonation.payFee ).toBe( false );
+	} );
+
+	it( 'adds the fee to a new amount the donor types', async () => {
+		const wrapper = await mountForm( {}, fromBanner );
+		await otherAmountInput( wrapper ).vm.$emit( 'update:modelValue', '5' );
+		// 4% of 5 is 0.20, under the 0.35 minimum
+		expect( wrapper.vm.chargedDonation.amount ).toBe( 5.35 );
+		expect( wrapper.vm.chargedDonation.payFee ).toBe( true );
+	} );
+
+	it( 'leaves the box unticked for pay_the_fee=0 and adds the fee once the donor ticks it', async () => {
+		const wrapper = await mountForm( {}, { amount: '10', pay_the_fee: '0' } );
+		expect( findCheckbox( wrapper ).props( 'modelValue' ) ).toBe( false );
+		expect( wrapper.vm.chargedDonation.amount ).toBe( 10 );
+		await findCheckbox( wrapper ).vm.$emit( 'update:modelValue', true );
+		expect( wrapper.vm.chargedDonation.amount ).toBe( 10.4 );
 	} );
 } );
 
