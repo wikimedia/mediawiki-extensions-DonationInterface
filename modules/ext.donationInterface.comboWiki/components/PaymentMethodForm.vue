@@ -68,6 +68,7 @@
 							:key="method"
 							:data-method="method"
 							:disabled="disabled"
+							:aria-label="paymentMethodConfig[method].label || method"
 							@click="chooseMethod( method )"
 						>
 							<component
@@ -75,7 +76,7 @@
 								v-if="paymentMethodConfig[method].labelComponent"
 								v-bind="paymentMethodConfig[method].labelProps || {}"
 							></component>
-							<template v-if="paymentMethodConfig[method].label">
+							<template v-if="!paymentMethodConfig[method].labelComponent && paymentMethodConfig[method].label">
 								{{ paymentMethodConfig[method].label }}
 							</template>
 						</cdx-button>
@@ -393,6 +394,7 @@ module.exports = exports = defineComponent( {
 			},
 			adyen_card: {
 				heading: mw.message( 'combowiki-selected-method-heading-card' ).text(),
+				label: mw.message( 'combowiki-method-card' ).text(),
 				labelComponent: 'credit-card-icons',
 				labelProps: { brands: adyenCardBrands },
 				component: 'adyen-card-form',
