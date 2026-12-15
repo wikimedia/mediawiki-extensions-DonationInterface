@@ -82,6 +82,59 @@ class ComboWikiApiTest extends DonationInterfaceApiTestCase {
 	}
 
 	/**
+	 * Switching between one time and recurring on the page keeps the donation on
+	 * the same contribution tracking row and order id. The adapters get a fresh
+	 * order id for each new payment attempt in ensureUniqueOrderID.
+	 *
+	 * @dataProvider provideFrequencySwitches
+	 */
+	public function testFrequencySwitchKeepsThePageLoadTrackingRow(
+		string $pageLoadRecurring, string $submittedRecurring
+	): void {
+		$request = new FauxRequest( [
+			'action' => 'di_donate_gravy',
+			'result_page' => Donate::IDENTIFIER,
+			'gateway' => 'gravy',
+			'amount' => '12',
+			'currency' => 'USD',
+			'country' => 'US',
+			'payment_method' => 'cc',
+			'recurring' => $submittedRecurring,
+		], true, [
+			'sequence' => 1,
+			DataIntegrator::$DONATION_DETAILS_SESSION_KEY => [
+				'contribution_tracking_id' => '12345',
+				'order_id' => '12345.1',
+				'amount' => '10',
+				'currency' => 'USD',
+				'country' => 'US',
+				'gateway' => 'gravy',
+				'payment_method' => '',
+				'recurring' => $pageLoadRecurring,
+				'utm_source' => 'B1.combowiki.',
+			],
+		] );
+		// The donate API builds the gateway adapter from the main request
+		RequestContext::getMain()->setRequest( $request );
+		$context = new RequestContext();
+		$context->setRequest( $request );
+
+		$main = new ApiMain( $context );
+		$this->newHooks()->onApiBeforeMain( $main );
+		$adapter = new GravyAdapter();
+
+		$this->assertSame( '12345', $adapter->getData_Unstaged_Escaped( 'contribution_tracking_id' ) );
+		$this->assertSame( '12345.1', $adapter->getData_Unstaged_Escaped( 'order_id' ) );
+	}
+
+	public static function provideFrequencySwitches(): array {
+		return [
+			'monthly page load, gives one time' => [ '1', '0' ],
+			'one time page load, gives monthly' => [ '', '1' ],
+		];
+	}
+
+	/**
 	 * Calls the hook for a ComboWiki donate API request, with the Donor session
 	 * that Special:Donate saved on page load.
 	 *

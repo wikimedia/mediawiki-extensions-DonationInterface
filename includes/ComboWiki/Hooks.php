@@ -65,8 +65,33 @@ class Hooks implements SpecialPageBeforeExecuteHook, ApiBeforeMainHook {
 			// Update the contribution tracking data on donation submit
 			if ( str_starts_with( (string)$request->getVal( 'action' ), 'di_donate_' ) ) {
 				$this->updateContributionTracking( $request );
+				$this->keepTrackingRowOnFrequencySwitch( $request );
 			}
 		}
+	}
+
+	/**
+	 * Keeps the donation on the same contribution tracking row when the donor
+	 * switches between one time and recurring.
+	 *
+	 * GatewayAdapter::session_resetOnSwitch starts a new row when the submitted
+	 * recurring value differs from the one in the session. Writing the submitted
+	 * value into the session before the adapter is created means nothing is reset.
+	 * This is meant to be temporary, until we retire the legacy forms and change
+	 * what triggers GatewayAdapter::session_resetOnSwitch.
+	 */
+	private function keepTrackingRowOnFrequencySwitch( WebRequest $request ): void {
+		$sessionKey = DataIntegrator::$DONATION_DETAILS_SESSION_KEY;
+		$donor = $request->getSessionData( $sessionKey );
+		$submitted = $request->getVal( 'recurring' );
+		if ( !is_array( $donor ) || $submitted === null ) {
+			return;
+		}
+
+		// Same values as GatewayAdapter::session_resetOnSwitch, where recurring
+		// is '1' for true and '' for false
+		$donor['recurring'] = ( $submitted === '1' || $submitted === 'true' ) ? '1' : '';
+		$request->setSessionData( $sessionKey, $donor );
 	}
 
 	/**
