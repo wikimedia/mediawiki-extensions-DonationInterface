@@ -1,0 +1,40 @@
+{
+	"@metadata": {
+		"authors": [
+			"Vajotwo"
+		]
+	},
+	"emailpreferences-change-email": "canbia indiriso e-mail",
+	"emailpreferences-country": "Paeze o rejon",
+	"emailpreferences-dont-send-email": "Descrìvime da tuto.",
+	"emailpreferences-footer-learn_more": "Sàghene de pì su <a href=\"https://meta.wikimedia.org/wiki/Wikimedia_chapters\" class=\"extiw\" title=\"m:Wikimedia chapters\">łe sesion locałi e i so projeti</a>.",
+	"emailpreferences-footer-questions_email": "Se te ghe domande, scrivi a <a rel=\"nofollow\" class=\"external text\" href=\"mailto:donate@wikimedia.org\">donate@wikimedia.org</a>.",
+	"emailpreferences-footer-text_license": "El testo el xe disponìbiłe soto ła <a rel=\"nofollow\" class=\"external text\" href=\"https://creativecommons.org/licenses/by-sa/4.0/\">licensa Creative Commons Atribusion-Condividi a ła stesa maniera</a>; se podarìa aplicar altre condision. Varda łe <a class=\"external text\" href=\"https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Terms_of_Use\">Condision de uzo</a> o l’<a class=\"external text\" href=\"https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Privacy_policy\">Informativa su ła privacy</a> par i detaji.",
+	"emailpreferences-header-link-about": "Informasion",
+	"emailpreferences-header-link-advocacy": "Promosion e tutela",
+	"emailpreferences-header-link-news": "Notisie",
+	"emailpreferences-header-link-our-work": "El nostro laoro",
+	"emailpreferences-header-link-participate": "Partìsipa",
+	"emailpreferences-header-link-research": "Reserca",
+	"emailpreferences-header-link-support-wikipedia": "Sostien Wikipedia",
+	"emailpreferences-header-link-technology": "Tecnołojìa",
+	"emailpreferences-hi": "Ciao",
+	"emailpreferences-language": "Łéngua",
+	"emailpreferences-save": "Salva łe preferense",
+	"emailpreferences-send-email": "Me piaze risévar notisie da ła Wikimedia Foundation, mandème tuto!",
+	"emailpreferences-success": "Ła richiesta de salvar łe to preferense e-mail ła xe stà invià.",
+	"emailpreferences-title": "Preferense e-mail",
+	"recurupgrade": "Ła to donasion ricorente",
+	"recurupgrade-add": "Zonta $1",
+	"recurupgrade-salutation-no-recur-records": "Ciao! Grassie del to sostegno a Wikipedia.",
+	"recurupgrade-select-option": "Par aumentar ła to donasion mensiłe, sełesiona una de łe opsion qua sora.",
+	"recurupgrade-thanks-increasing": "Grassie de aver aumentà el to contributo e de jutar a costruir un futuro forte e stàbiłe par Wikipedia e tuti i projeti de conosimensa Wikimedia. Insieme, sparzémo ła conosimensa ncora pì distante.",
+	"recurupgrade-upgrade-decline": "Nò, łaso tuto com’è",
+	"recurupgrade-upgrade-now": "Aumenta desso ła me donasion mensiłe",
+	"recurupgrade-upgrading-new-amount": "Te sì drio aumentar l’inporto de ła to donasion mensiłe a <strong></strong>.",
+	"fundraiserunsubscribe": "Descrivite da łe e-mail par ła racołta fondi de ła Wikimedia Foundation",
+	"fundraiserunsubscribe-confirm": "Sito seguro de vołerte descrìvar",
+	"fundraisersubscribe": "Iscrivite",
+	"fundraisersubscribe-appeal-headline-001": "Te piaze cueło che te vedi?",
+	"fundraisersubscribe-appeal-text-001": "Vołemo mandarte ogni tanto ajornamenti co foto cofà ste qua, mètodi par dar sostegno o conseji in futuro, e pì de cueło che te piaze de Wikipedia."
+}

@@ -1,0 +1,9 @@
+{
+	"@metadata": {
+		"authors": [
+			"Vajotwo"
+		]
+	},
+	"adyen_gateway-desc": "Ełaborasion de pagamenti co Adyen",
+	"adyen_gateway-response-default": "Ghe xe stà un eror durante l’ełaborasion de ła to tranzasion.\nReprova pì vanti."
+}
