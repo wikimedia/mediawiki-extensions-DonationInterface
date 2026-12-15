@@ -20,11 +20,11 @@ class AdyenRequiredFieldsTest extends BaseAdyenCheckoutTestCase {
 			'apple GB' => [ 'GB', 'apple', null, [ 'country', 'opt_in' ] ],
 			'apple AU' => [ 'AU', 'apple', null, [ 'country' ] ],
 			'apple DE' => [ 'DE', 'apple', null, [ 'country', 'opt_in' ] ],
-			// Google Pay collects street address, postal code and city in its own UI
+			// Google Pay collects name, email and address in its own UI
 			'google US' => [ 'US', 'google', null, [ 'country' ] ],
-			'google CA' => [ 'CA', 'google', null, [ 'country', 'state_province' ] ],
+			'google CA' => [ 'CA', 'google', null, [ 'country' ] ],
 			'google GB' => [ 'GB', 'google', null, [ 'country', 'opt_in' ] ],
-			'google AU' => [ 'AU', 'google', null, [ 'country', 'state_province' ] ],
+			'google AU' => [ 'AU', 'google', null, [ 'country' ] ],
 			'google DE' => [ 'DE', 'google', null, [ 'country', 'opt_in' ] ],
 			// Direct debit does not need name or address
 			'dd ach US' => [ 'US', 'dd', 'ach', [ 'country', 'email', 'bank_account_type' ] ],
@@ -68,11 +68,11 @@ class AdyenRequiredFieldsTest extends BaseAdyenCheckoutTestCase {
 			'apple GB' => [ 'GB', 'apple', null, [ 'country' => true, 'opt_in' => true ] ],
 			'apple AU' => [ 'AU', 'apple', null, [ 'country' => true ] ],
 			'apple DE' => [ 'DE', 'apple', null, [ 'country' => true, 'opt_in' => true ] ],
-			// Google Pay collects street address, postal code and city in its own UI
+			// Google Pay collects name, email, and address in its own UI
 			'google US' => [ 'US', 'google', null, [ 'country' => true, 'employer' => 'optional' ] ],
-			'google CA' => [ 'CA', 'google', null, [ 'country' => true, 'state_province' => true ] ],
+			'google CA' => [ 'CA', 'google', null, [ 'country' => true ] ],
 			'google GB' => [ 'GB', 'google', null, [ 'country' => true, 'opt_in' => true ] ],
-			'google AU' => [ 'AU', 'google', null, [ 'country' => true, 'state_province' => true ] ],
+			'google AU' => [ 'AU', 'google', null, [ 'country' => true ] ],
 			'google DE' => [ 'DE', 'google', null, [ 'country' => true, 'opt_in' => true ] ],
 			// Direct debit does not need name or address
 			'dd ach US' => [ 'US', 'dd', 'ach', [
