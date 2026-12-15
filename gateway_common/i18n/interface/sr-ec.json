@@ -136,7 +136,7 @@
 	"donate_interface-noscript-redirect-msg": "Ако не можете или не желите да омогућите јаваскрипт, ипак нам можете допринети ако посетите страницу:",
 	"donate_interface-select-country": "Изаберите земљу",
 	"donate_interface-credit-card-number": "Број картице",
-	"donate_interface-credit-card-expiration": "Рок важења картице",
+	"donate_interface-credit-card-expiration": "Датум истека",
 	"donate_interface-expiry-date-field-placeholder": "ММ/ГГ",
 	"donate_interface-cvv": "CVV",
 	"donate_interface-cvv-placeholder-4-digits": "4 цифре",

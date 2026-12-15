@@ -123,8 +123,8 @@ class EmailPreferences extends UnlistedSpecialPage {
 				$this->executeOptIn( $requestParameters );
 				return;
 			}
-			// if subpage null, we must have no checksum and contact id, so just render a default page
-			$this->renderQuery( $subpage ?? self::FALLBACK_SUBPAGE, $requestParameters );
+			// if subpage is empty, we must have no checksum and contact id, so just render a default page
+			$this->renderQuery( $subpage ?: self::FALLBACK_SUBPAGE, $requestParameters );
 		}
 	}
 

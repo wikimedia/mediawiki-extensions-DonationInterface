@@ -36,7 +36,16 @@ class DonateGatewayResult extends ResultSwitcher {
 			return $gateway;
 		}
 		$donorData = WmfFramework::getSessionValue( 'Donor' );
-		return $donorData['gateway'] ?? '';
+		if ( empty( $donorData['gateway'] ) ) {
+			$title = 'donate_interface-donate-error-thank-you-for-your-support';
+			$message = 'donate_interface-pending-success-msg';
+			if ( class_exists( \MediaWiki\Exception\ErrorPageError::class ) ) {
+				throw new \MediaWiki\Exception\ErrorPageError( $title, $message );
+			} else {
+				throw new \ErrorPageError( $title, $message );
+			}
+		}
+		return $donorData['gateway'];
 	}
 
 	/**

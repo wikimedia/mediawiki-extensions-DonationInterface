@@ -70,6 +70,7 @@ describe( 'ComboWiki donate API params, from donateParamMap', () => {
 			employer_id: 42,
 			utm_key: 'vw_1024~vh_768~time_60',
 			recurring: 1,
+			pay_the_fee: 0,
 			frequency_unit: 'month'
 		} );
 	} );
@@ -91,9 +92,20 @@ describe( 'ComboWiki donate API params, from donateParamMap', () => {
 		expect( params.payment_method ).toBe( 'cc' );
 		expect( params.sms_opt_in ).toBe( 1 );
 		// Undefined, which mw.Api drops before posting, as when the params weren't set at all
-		for ( const name of [ 'payment_submethod', 'employer', 'employer_id', 'recurring', 'frequency_unit' ] ) {
+		for ( const name of [ 'payment_submethod', 'employer', 'employer_id', 'frequency_unit' ] ) {
 			expect( params[ name ] ).toBeUndefined();
 		}
+	} );
+
+	it( 'sends recurring 0 for a one-time donation, so the server doesn\'t keep a recurring value from the session', () => {
+		expect( paramsFor( { paymentMethod: 'card', frequency: 'once' } ).recurring ).toBe( 0 );
+	} );
+
+	it( 'sends whether the donor covers the fee, without changing the utm_key', () => {
+		const withFee = paramsFor( { paymentMethod: 'card', payFee: true } );
+		expect( withFee.pay_the_fee ).toBe( 1 );
+		expect( withFee.utm_key ).toBe( 'vw_1024~vh_768~time_60' );
+		expect( paramsFor( { paymentMethod: 'card', payFee: false } ).pay_the_fee ).toBe( 0 );
 	} );
 } );
 

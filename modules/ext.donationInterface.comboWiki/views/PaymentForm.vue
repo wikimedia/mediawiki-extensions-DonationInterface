@@ -313,9 +313,11 @@ module.exports = exports = defineComponent( {
 			// What the payment methods charge, which includes the fee when the donor opts in.
 			// Computed from the donation itself, so a change made just before submitting
 			// (e.g. the monthly convert modal) is charged as shown.
-			// Don't recompute if fee already computed from source (e.g banner)
-			if ( !this.feeAmount || this.params.pay_the_fee ) {
-				return this.donation;
+			// An amount from the URL never includes the fee: pay_the_fee=1 only ticks the box.
+			if ( !this.feeAmount ) {
+				// payFee stays set when the fee can't be covered (the checkbox is hidden),
+				// and it is sent as pay_the_fee, so only keep it when the fee is charged
+				return this.donation.payFee ? Object.assign( {}, this.donation, { payFee: false } ) : this.donation;
 			}
 			const total = Math.round( ( Number( this.donation.amount ) + this.feeAmount ) * 100 ) / 100;
 			return Object.assign( {}, this.donation, { amount: total } );
@@ -357,7 +359,7 @@ module.exports = exports = defineComponent( {
 			url.searchParams.set( 'currency', newCurrency );
 			this.keepFrequencyInUrl( url );
 			this.keepAmountInUrl( url, previousCurrency, newCurrency );
-			this.keepAmountOptionsInUrl( url, previousCurrency, newCurrency );
+			this.keepPresetAmountParamsInUrl( url, previousCurrency, newCurrency );
 			this.redirectTargetUrl( url.toString() );
 		},
 		/**
@@ -394,17 +396,17 @@ module.exports = exports = defineComponent( {
 		},
 
 		/**
-		 * Keeps the amountOptions when the new country uses the same currency, e.g. Italy (EUR)
-		 * to Spain (EUR). They are amounts in the currency of the banner or email, e.g. 3 EUR
-		 * is not 3 JPY, so a new currency gets the default presets instead.
+		 * Keeps the URL params that pick the preset amounts when the new country uses the same
+		 * currency, e.g. Italy (EUR) to Spain (EUR). They are amounts in the currency of the
+		 * banner or email, e.g. 3 EUR is not 3 JPY, so a new currency gets the default presets instead.
 		 *
 		 * @param {URL} url
 		 * @param {string} previousCurrency
 		 * @param {string} newCurrency
 		 */
-		keepAmountOptionsInUrl( url, previousCurrency, newCurrency ) {
+		keepPresetAmountParamsInUrl( url, previousCurrency, newCurrency ) {
 			if ( newCurrency !== previousCurrency ) {
-				url.searchParams.delete( 'amountOptions' );
+				[ 'amountOptions', 'hpc', 'mrc', 'hpcCurrency' ].forEach( ( param ) => url.searchParams.delete( param ) );
 			}
 		},
 		/**

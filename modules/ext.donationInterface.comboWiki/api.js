@@ -77,11 +77,14 @@ function getUtmKey() {
 }
 
 /**
+ * Sent for one-time donations too: the server fills a missing value from the
+ * session, which still says recurring when the page was loaded as recurring.
+ *
  * @param {string} frequency ComboWiki frequency, e.g. month
- * @return {number|undefined} 1 for a recurring frequency
+ * @return {number} 1 for a recurring frequency, 0 for one-time
  */
 function getRecurring( frequency ) {
-	return ( frequency && frequency !== 'once' ) ? 1 : undefined;
+	return ( frequency && frequency !== 'once' ) ? 1 : 0;
 }
 
 /**
@@ -152,7 +155,9 @@ function getBaseDonateParams( donation ) {
 		employer: getEmployer( donation.employer ),
 		employer_id: getEmployerId( donation.employerId ),
 		utm_key: getUtmKey(),
-		recurring: getRecurring( donation.frequency )
+		recurring: getRecurring( donation.frequency ),
+		// For contribution tracking is_pay_fee. The amount already includes the fee.
+		pay_the_fee: donation.payFee ? 1 : 0
 	};
 	if ( donation.frequency && donation.frequency !== 'once' ) {
 		params.frequency_unit = donation.frequency;

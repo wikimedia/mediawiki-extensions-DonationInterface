@@ -2,6 +2,7 @@
 	"@metadata": {
 		"authors": [
 			"Ahmed-Najib-Biabani-Ibrahimkhel",
+			"باران",
 			"شاه زمان پټان"
 		]
 	},
@@ -35,8 +36,8 @@
 	"donate_interface-donor-country": "هېواد/سيمه:",
 	"donate_interface-donor-card": "کرېډټ کارډ:",
 	"donate_interface-donor-card-num": "د کرېډټ کارډ شمېره:",
-	"donate_interface-donor-expiration": "پای نېټه",
-	"donate_interface-donor-security": "حفاظتي کوډ",
+	"donate_interface-donor-expiration": "مياشت/کال",
+	"donate_interface-donor-security": "سي‌وي‌وي",
 	"donate_interface-card-name-amex": "امرېکن ايکسپرېس",
 	"donate_interface-card-name-visa": "ويزه",
 	"donate_interface-card-name-mc": "ماسټر کارډ",

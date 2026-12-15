@@ -61,6 +61,11 @@ const amountSelector = ( wrapper ) => wrapper.findComponent( AmountSelector );
 const presetButtons = ( wrapper ) => wrapper.findAllComponents( { name: 'CdxToggleButton' } );
 const otherAmountInput = ( wrapper ) => wrapper.findComponent( { name: 'CdxTextInput' } );
 const findCheckbox = ( wrapper ) => wrapper.findComponent( { name: 'CdxCheckbox' } );
+// Waits for the amount the field is cut to, which is set on the next tick
+const typeOtherAmount = async ( wrapper, value ) => {
+	await otherAmountInput( wrapper ).vm.$emit( 'update:modelValue', value );
+	await VueTestUtils.flushPromises();
+};
 
 describe( 'ComboWiki amount', () => {
 	it( 'offers the preset amounts in the donation currency', async () => {
@@ -137,6 +142,93 @@ describe( 'ComboWiki amount', () => {
 		const wrapper = await mountForm( {}, { amount: '1.20' } );
 		expect( wrapper.vm.donation.amount ).toBe( 1.2 );
 		expect( otherAmountInput( wrapper ).props( 'modelValue' ) ).toBe( '1.20' );
+	} );
+
+	it( 'cuts the other amount to cents as the donor types', async () => {
+		const wrapper = await mountForm( { amount: null } );
+		await typeOtherAmount( wrapper, '1.33333333' );
+		expect( otherAmountInput( wrapper ).props( 'modelValue' ) ).toBe( '1.33' );
+		expect( wrapper.vm.donation.amount ).toBe( 1.33 );
+	} );
+
+	it( 'drops the extra digit instead of rounding up', async () => {
+		const wrapper = await mountForm( { amount: null } );
+		await typeOtherAmount( wrapper, '1.339' );
+		expect( otherAmountInput( wrapper ).props( 'modelValue' ) ).toBe( '1.33' );
+		expect( wrapper.vm.donation.amount ).toBe( 1.33 );
+	} );
+
+	it( 'leaves an other amount that already fits the currency as typed', async () => {
+		const wrapper = await mountForm( { amount: null } );
+		await typeOtherAmount( wrapper, '1.2' );
+		expect( otherAmountInput( wrapper ).props( 'modelValue' ) ).toBe( '1.2' );
+	} );
+
+	it( 'cuts the other amount to a whole amount in currencies without cents', async () => {
+		const wrapper = await mountForm( { amount: null, currency: 'JPY' }, { currency: 'JPY' } );
+		await typeOtherAmount( wrapper, '500.9' );
+		expect( otherAmountInput( wrapper ).props( 'modelValue' ) ).toBe( '500' );
+		expect( wrapper.vm.donation.amount ).toBe( 500 );
+	} );
+
+	// Each extra decimal is cut back to the same 1.33, so Vue sees no change unless the typed
+	// value renders first. The second one is what showed 1.339 in the browser. The stubbed
+	// form only checks the value it passes down, so the field is real here.
+	it( 'keeps extra decimals off the screen as the donor keeps typing', async () => {
+		const wrapper = VueTestUtils.mount( AmountSelector, {
+			props: { currency: 'USD' },
+			global: {
+				provide: { params: PARAMS },
+				stubs: { 'country-selector': true }
+			}
+		} );
+		const input = wrapper.find( 'input' );
+		await input.setValue( '1.33' );
+		await input.setValue( '1.333' );
+		await input.setValue( '1.339' );
+		await VueTestUtils.flushPromises();
+		expect( input.element.value ).toBe( '1.33' );
+	} );
+
+	// Safari and Firefox take 12,00.355 in a number field but report it as empty. jsdom
+	// doesn't, so the field's validity is set by hand.
+	describe( 'when the browser cannot read the other amount', () => {
+		const mountSelector = ( props = {} ) => VueTestUtils.mount( AmountSelector, {
+			props: Object.assign( { currency: 'USD' }, props ),
+			global: {
+				provide: { params: PARAMS },
+				stubs: { 'country-selector': true }
+			}
+		} );
+		const typeInto = async ( input, value, badInput ) => {
+			Object.defineProperty( input.element, 'validity', { value: { badInput }, configurable: true } );
+			await input.setValue( value );
+		};
+
+		it( 'says the amount is not valid instead of asking for an amount', async () => {
+			// What the form passes down once it finds the amount empty
+			const wrapper = mountSelector( { status: 'error', messages: { error: 'combowiki-error-select-amount' } } );
+			await typeInto( wrapper.find( 'input' ), '', true );
+			expect( wrapper.text() ).toContain( 'donate_interface-error-msg-invalid-amount' );
+			expect( wrapper.text() ).not.toContain( 'combowiki-error-select-amount' );
+			expect( wrapper.emitted( 'update:modelValue' ).pop() ).toEqual( [ null ] );
+		} );
+
+		it( 'clears the message once the donor types a number', async () => {
+			const wrapper = mountSelector();
+			const input = wrapper.find( 'input' );
+			await typeInto( input, '', true );
+			await typeInto( input, '12.50', false );
+			expect( wrapper.text() ).not.toContain( 'donate_interface-error-msg-invalid-amount' );
+			expect( wrapper.emitted( 'update:modelValue' ).pop() ).toEqual( [ 12.5 ] );
+		} );
+
+		it( 'clears the message when the donor picks a preset', async () => {
+			const wrapper = mountSelector();
+			await typeInto( wrapper.find( 'input' ), '', true );
+			await wrapper.findAllComponents( { name: 'CdxToggleButton' } )[ 0 ].vm.$emit( 'update:modelValue', true );
+			expect( wrapper.text() ).not.toContain( 'donate_interface-error-msg-invalid-amount' );
+		} );
 	} );
 
 	it( 'starts on the preset for an amount from the URL written with cents', async () => {
@@ -264,6 +356,52 @@ describe( 'ComboWiki charged amount', () => {
 		const wrapper = await mountForm( { amount: 50, payFee: true } );
 		expect( wrapper.findComponent( PaymentMethodForm ).props( 'donation' ).amount ).toBe( 52 );
 	} );
+
+	// payFee is sent as pay_the_fee, which becomes contribution tracking is_pay_fee
+	it( 'only says the fee is paid when it is charged', async () => {
+		expect( ( await mountForm( { amount: 50, payFee: true } ) ).vm.chargedDonation.payFee ).toBe( true );
+		// The box can stay ticked when the amount goes over the maximum, which hides it
+		const overMaximum = await mountForm( { amount: 11600, payFee: true } );
+		expect( overMaximum.vm.chargedDonation.payFee ).toBe( false );
+		expect( overMaximum.vm.chargedDonation.amount ).toBe( 11600 );
+		expect( overMaximum.vm.donation.payFee ).toBe( true );
+	} );
+
+} );
+
+// A banner sends the amount the donor chose, and pay_the_fee=1 when they ticked the fee box
+describe( 'ComboWiki pay_the_fee from the URL', () => {
+	const fromBanner = { amount: '10', pay_the_fee: '1' };
+
+	it( 'ticks the box and adds the fee to the URL amount', async () => {
+		const wrapper = await mountForm( {}, fromBanner );
+		expect( findCheckbox( wrapper ).props( 'modelValue' ) ).toBe( true );
+		expect( wrapper.vm.chargedDonation.amount ).toBe( 10.4 );
+		expect( wrapper.vm.chargedDonation.payFee ).toBe( true );
+	} );
+
+	it( 'charges the URL amount without the fee when the donor unticks the box', async () => {
+		const wrapper = await mountForm( {}, fromBanner );
+		await findCheckbox( wrapper ).vm.$emit( 'update:modelValue', false );
+		expect( wrapper.vm.chargedDonation.amount ).toBe( 10 );
+		expect( wrapper.vm.chargedDonation.payFee ).toBe( false );
+	} );
+
+	it( 'adds the fee to a new amount the donor types', async () => {
+		const wrapper = await mountForm( {}, fromBanner );
+		await otherAmountInput( wrapper ).vm.$emit( 'update:modelValue', '5' );
+		// 4% of 5 is 0.20, under the 0.35 minimum
+		expect( wrapper.vm.chargedDonation.amount ).toBe( 5.35 );
+		expect( wrapper.vm.chargedDonation.payFee ).toBe( true );
+	} );
+
+	it( 'leaves the box unticked for pay_the_fee=0 and adds the fee once the donor ticks it', async () => {
+		const wrapper = await mountForm( {}, { amount: '10', pay_the_fee: '0' } );
+		expect( findCheckbox( wrapper ).props( 'modelValue' ) ).toBe( false );
+		expect( wrapper.vm.chargedDonation.amount ).toBe( 10 );
+		await findCheckbox( wrapper ).vm.$emit( 'update:modelValue', true );
+		expect( wrapper.vm.chargedDonation.amount ).toBe( 10.4 );
+	} );
 } );
 
 describe( 'ComboWiki PayPal and Venmo submit after the monthly convert modal', () => {
@@ -287,6 +425,7 @@ describe( 'ComboWiki PayPal and Venmo submit after the monthly convert modal', (
 		);
 		expect( submitted.amount ).toBe( 10 );
 		expect( submitted.frequency ).toBe( 'month' );
+		expect( submitted.payFee ).toBe( false );
 	} );
 } );
 

@@ -62,6 +62,7 @@ class GatewayConfigurationFactory {
 		$enabledGateways = [];
 		foreach ( $this->options->get( 'DonationInterfaceGatewayAdapters' ) as $gateway => $className ) {
 			$configPrefix = str_replace( 'Adapter', 'Gateway', $className );
+			$configPrefix = str_replace( 'Testing', '', $configPrefix );
 			$enabledKey = $configPrefix . 'Enabled';
 			if ( $this->options->get( $enabledKey ) ) {
 				$enabledGateways[] = $gateway;

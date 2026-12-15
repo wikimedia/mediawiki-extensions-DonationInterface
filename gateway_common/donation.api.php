@@ -93,6 +93,8 @@ class DonationApi extends DonationApiBase {
 			'wmf_medium' => $this->defineParam( false ),
 			'referrer' => $this->defineParam( false ),
 			'recurring' => $this->defineParam( false ),
+			// 1 when the amount includes the fee the donor chose to cover (ComboWiki)
+			'pay_the_fee' => $this->defineParam( false ),
 			'variant' => $this->defineParam( false ),
 			'opt_in' => $this->defineParam( false ),
 			'employer' => $this->defineParam( false ),

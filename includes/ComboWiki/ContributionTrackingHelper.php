@@ -217,9 +217,13 @@ class ContributionTrackingHelper {
 		if ( $this->donationDetails->isValueSet( 'variant' ) ) {
 			$trackingData['payments_form_variant'] = $this->donationDetails->getValue( 'variant' );
 		}
-		if ( $this->donationDetails->getValue( 'recurring' ) === '1' ) {
-			$trackingData['is_recurring'] = 1;
-		}
+		// Always sent, unlike the legacy forms which only send 1. ComboWiki sends a message on
+		// page load and another on submit, and Civi only updates the fields in each message,
+		// so a donor who loads the page as recurring and then gives one time needs a 0 here
+		$trackingData['is_recurring'] = $this->donationDetails->getValue( 'recurring' ) === '1' ? 1 : 0;
+		// The fee choice made on the page (or pay_the_fee from the banner on page load).
+		// Sent as its own field, so Civi doesn't have to read it from ptf_1 in the utm_key
+		$trackingData['is_pay_fee'] = $this->donationDetails->getValue( 'pay_the_fee' ) === '1' ? 1 : 0;
 
 		// Add banner history log id if sent and enabled
 		if ( $this->donationDetails->isValueSet( 'bannerhistlog' ) ) {
