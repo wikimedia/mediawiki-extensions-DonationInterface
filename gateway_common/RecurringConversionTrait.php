@@ -44,17 +44,15 @@ trait RecurringConversionTrait {
 		}
 		// decline post Monthly convert recurring, should start remove recurring token from gateway
 		if ( isset( $_REQUEST['declineMonthlyConvert'] ) && $_REQUEST['declineMonthlyConvert'] ) {
-			$message = array_merge(
-				[
-					'recurring' => 0,
-					'txn_type' => 'monthly_convert_decline',
-					'order_id' => $sessionData['order_id'],
-					'recurring_payment_token' => $sessionData['recurring_payment_token'],
-					'processor_contact_id' => $sessionData['processor_contact_id'],
-					'gateway' => $sessionData['gateway'],
-					'payment_method' => $sessionData['payment_method'],
-				]
-			);
+			$message = [
+				'recurring' => 0,
+				'txn_type' => 'monthly_convert_decline',
+				'order_id' => $sessionData['order_id'],
+				'recurring_payment_token' => $sessionData['recurring_payment_token'],
+				'processor_contact_id' => $sessionData['processor_contact_id'],
+				'gateway' => $sessionData['gateway'],
+				'payment_method' => $sessionData['payment_method'],
+			];
 			QueueWrapper::push( 'recurring', $message );
 			$this->logger->info(
 				'Pushing decline to queue [recurring] from post-donation monthly convert'
@@ -76,7 +74,7 @@ trait RecurringConversionTrait {
 			// And set the start date based on the unit.
 			// FIXME: Use same 'next donation date' logic as Civi extension
 			$message['start_date'] = UtcDate::getUtcTimestamp( '+1 ' . $message['frequency_unit'] );
-			foreach ( [ 'processor_contact_id', 'fiscal_number' ] as $optionalKey ) {
+			foreach ( [ 'backend_processor_contact_id', 'processor_contact_id', 'fiscal_number' ] as $optionalKey ) {
 				if ( !empty( $sessionData[$optionalKey] ) ) {
 					$message[$optionalKey] = $sessionData[$optionalKey];
 				}

@@ -529,6 +529,7 @@ class DonationDataTest extends DonationInterfaceTestCase {
 			'appeal',
 			'auth_id',
 			'backend_processor',
+			'backend_processor_contact_id',
 			'backend_processor_txn_id',
 			'billing_email',
 			'capture_id',

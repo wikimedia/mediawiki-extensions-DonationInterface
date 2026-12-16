@@ -1043,6 +1043,7 @@ abstract class GatewayAdapter implements GatewayType {
 		// only includes these keys if recurring = 1
 		$recurringKeys = [
 			'recurring_payment_token',
+			'backend_processor_contact_id',
 			'processor_contact_id',
 			'fiscal_number'
 		];
