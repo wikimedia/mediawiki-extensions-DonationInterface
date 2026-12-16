@@ -20,6 +20,7 @@ use MediaWiki\Extension\DonationInterface\ComboWiki\ForbiddenCountryRegistry;
 use MediaWiki\Extension\DonationInterface\ComboWiki\OrderIdHandler;
 use MediaWiki\Extension\DonationInterface\Configuration\GatewayConfigurationFactory;
 use MediaWiki\Extension\DonationInterface\Configuration\GatewayRouter;
+use MediaWiki\Extension\DonationInterface\Forms\FieldConfig;
 use MediaWiki\Extension\DonationInterface\Logging\LoggerFactory;
 use MediaWiki\Extension\DonationInterface\PageTraits\SeedFromSessionTrait;
 use MediaWiki\Extension\DonationInterface\ReturnProcessing\ResultPages;
@@ -903,17 +904,14 @@ class Donate extends UnlistedSpecialPage {
 
 		// Get all the special fields for the given country and its supported payment methods
 		$fieldsForMethods = [];
-		$sharedFieldsFull = [];
 		foreach ( $paymentMethods as $paymentMethod ) {
-			// An adapter throws for methods it does not handle, so use the adapter of the method's gateway.
-			// Only the selected gateway has an adapter for now, so methods of other gateways are skipped.
-			$adapter = $this->adapters[$paymentMethod['gateway']] ?? null;
-			if ( !$adapter ) {
-				continue;
-			}
+			$adapterConfig = $this->gatewayConfigurationFactory->getConfigurationForGatewayAndVariant(
+				$paymentMethod['gateway'], $this->donationDetails->getValue( 'variant' )
+			);
+			$fieldConfig = new FieldConfig( $adapterConfig );
 			// Note: currently we do not set any field rule in payment_submethod.yaml so it can technically be ignored
-			$fieldsForThisMethod = $adapter->getFormFields(
-				[ 'country' => $country, 'payment_method' => $paymentMethod['method'] ]
+			$fieldsForThisMethod = $fieldConfig->getFormFields(
+				$country, $paymentMethod['method'], $paymentMethod['submethod'] ?? null
 			);
 			$fieldsForThisMethod = array_diff_key( $fieldsForThisMethod, $fieldsOutsideMethodForms );
 			// The frontend needs this information, so we should expose the submethod if it exists
@@ -923,7 +921,12 @@ class Donate extends UnlistedSpecialPage {
 		}
 
 		// Get the fields ComboWiki treats as country specific and does not include in a payment method specific form
-		$sharedFieldsFull = $this->getSelectedAdapter()->getFormFields( [ 'country' => $country ] );
+		// Let's use Adyen config as default
+		$adyenConfig = $this->gatewayConfigurationFactory->getConfigurationForGatewayAndVariant(
+			'adyen', $this->donationDetails->getValue( 'variant' )
+		);
+		$fieldConfig = new FieldConfig( $adyenConfig );
+		$sharedFieldsFull = $fieldConfig->getFormFields( $country );
 		$sharedFields = array_intersect_key( $sharedFieldsFull, $fieldsOutsideMethodForms );
 
 		return [

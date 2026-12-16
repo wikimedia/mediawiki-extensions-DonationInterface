@@ -20,6 +20,7 @@
 use ForceUTF8\Encoding;
 use MediaWiki\Config\Config;
 use MediaWiki\Context\RequestContext;
+use MediaWiki\Extension\DonationInterface\Forms\FieldConfig;
 use MediaWiki\Extension\DonationInterface\Validation\DonationAmountRules;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Request\WebRequest;
@@ -1614,92 +1615,45 @@ abstract class GatewayAdapter implements GatewayType {
 	 * @param array|null $knownData if provided, used to determine fields that
 	 *  depend on country or payment method. Falls back to unstaged data.
 	 * @return array of field names (empty if no payment method set)
+	 * @deprecated - use FieldConfig directly when possible
 	 */
 	public function getFormFields( ?array $knownData = null ): array {
 		if ( $knownData === null ) {
 			$knownData = $this->getData_Unstaged_Escaped();
 		}
-		$fields = [];
-		$fieldsConfig = [];
 
-		// Add any country-specific required fields
-		if (
-			isset( $this->config['country_fields'] ) &&
-			!empty( $knownData['country'] )
-		) {
-			$country = $knownData['country'];
-			if ( isset( $this->config['country_fields'][$country] ) ) {
-				$fieldsConfig = $this->config['country_fields'][$country];
-			}
+		if ( !$knownData['country'] ) {
+			return [];
 		}
 
-		if ( !empty( $knownData['payment_method'] ) ) {
-			$methodMeta = $this->getPaymentMethodMeta( $knownData['payment_method'] );
-			if ( isset( $methodMeta['validation'] ) ) {
-				$fieldsConfig = $methodMeta['validation'] + $fieldsConfig;
-			}
-		}
-
-		if ( !empty( $knownData['payment_submethod'] ) ) {
-			$submethodMeta = $this->getPaymentSubmethodMeta( $knownData['payment_submethod'], $knownData['payment_method'] ?? null );
-			if ( isset( $submethodMeta['validation'] ) ) {
-				// submethod validation can override method validation
-				// TODO: child method anything should supersede parent method
-				// anything, and PaymentMethod should handle that.
-				$fieldsConfig = $submethodMeta['validation'] + $fieldsConfig;
-			}
-		}
-
-		foreach ( $fieldsConfig as $fieldName => $requirementFlag ) {
-			if ( $requirementFlag === false ) {
-				continue;
-			}
-
-			switch ( $fieldName ) {
-				case 'address':
-					$field = [
-						'street_address' => $requirementFlag,
-						'city' => $requirementFlag,
-						'country' => $requirementFlag,
-						'postal_code' => $requirementFlag,
-						// 'postal_code' this should really be added or removed, depending on the country and/or gateway requirements.
-						// however, that's not happening in this class in the code I'm replacing, so...
-						// TODO: Something clever in the DataValidator with data groups like these.
-					];
-					if ( !empty( $knownData['country'] ) ) {
-						$country = $knownData['country'];
-						if ( $country && Subdivisions::getByCountry( $country ) ) {
-							$field['state_province'] = $requirementFlag;
-						}
-					}
-					break;
-				case 'name':
-					$field = [
-						'first_name' => $requirementFlag,
-						'last_name'  => $requirementFlag
-					];
-					break;
-				default:
-					$field = [ $fieldName => $requirementFlag ];
-					break;
-			}
-			$fields = array_merge( $fields, $field );
-		}
-
-		return $fields;
+		$fieldConfig = new FieldConfig( $this->config );
+		return $fieldConfig->getFormFields(
+			$knownData['country'],
+			$knownData['payment_method'] ?? null,
+			$knownData['payment_submethod'] ?? null
+		);
 	}
 
 	/**
 	 * @param array|null $knownData
 	 * @return array
+	 * @deprecated - use FieldConfig directly when possible
 	 */
 	public function getRequiredFields( $knownData = null ) {
-		$all_fields = $this->getFormFields( $knownData );
-		$required_fields = array_filter( $all_fields, static function ( $val ) {
-			return $val === true;
-		} );
+		if ( $knownData === null ) {
+			$knownData = $this->getData_Unstaged_Escaped();
+		}
 
-		return array_keys( $required_fields );
+		if ( !$knownData['country'] ) {
+			return [];
+		}
+
+		$fieldConfig = new FieldConfig( $this->config );
+		return $fieldConfig->getRequiredFields(
+			$knownData['country'],
+			$knownData['payment_method'] ?? null,
+			$knownData['payment_submethod'] ?? null
+		);
 	}
 
 	/**
