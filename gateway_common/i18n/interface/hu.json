@@ -17,7 +17,8 @@
 			"Samat",
 			"Tacsipacsi",
 			"Tgr",
-			"Urbalazs"
+			"Urbalazs",
+			"Koko1998"
 		]
 	},
 	"combowiki-cover-fees": "Adományom összegét kiegészítem $1 összeggel a tranzakciós díjak fedezésére, hogy adományom 100%-át megtarthassátok.",
@@ -132,7 +133,7 @@
 	"donate_interface-monthly-donation": "Havi adományozás",
 	"donate_interface-state_province-dropdown-YY": "Válassz államot",
 	"donate_interface-state_province-dropdown-XX": "Az Egyesült Államok területén kívül",
-	"donate_interface-bt-account_holder": "Számlatulajdonos",
+	"donate_interface-bt-account_holder": "Számlatulajdonos neve",
 	"donate_interface-rtbt-issuer_id": "Válassz bankot",
 	"donate_interface-email-unsub-button": "Leiratkozás",
 	"donate_interface-email-unsub-success": "Sikeresen leiratkoztál a levelezési listánkról",
