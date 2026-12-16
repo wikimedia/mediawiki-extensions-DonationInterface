@@ -229,7 +229,7 @@ module.exports = exports = defineComponent( {
 		} ) );
 		const formatAmount = ( amount ) => getFormattedAmount( amount, params.language, donation.currency, donation.country );
 		// A change of currency reloads the page, so the messages can be built once
-		const minMessage = mw.msg( 'combowiki-error-select-amount', formatAmount( amountLimits.value.min ) );
+		const minMessage = mw.msg( 'donate_interface-smallamount-error', formatAmount( amountLimits.value.min ) );
 		const rules = params.wgDonationInterfaceAmountRules;
 		// Same message and parameters as the server's Amount validation, with the
 		// amounts grouped the donor's way (27,000 in English, 27.000 in German)
@@ -264,7 +264,7 @@ module.exports = exports = defineComponent( {
 			validationRules.optIn = [
 				{
 					required: true,
-					message: mw.message( 'combowiki-error-select-email-option' ).text()
+					message: mw.message( 'donate_interface-error-msg-opt_in' ).text()
 				}
 			];
 		}

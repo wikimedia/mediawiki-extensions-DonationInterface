@@ -444,13 +444,13 @@ describe( 'ComboWiki payment form validation before a payment method', () => {
 		expect( canSelectPaymentMethod( wrapper ) ).toBe( false );
 		await wrapper.vm.$nextTick();
 		expect( amountSelector( wrapper ).props( 'status' ) ).toBe( 'error' );
-		expect( amountSelector( wrapper ).props( 'messages' ) ).toEqual( { error: 'combowiki-error-select-amount' } );
+		expect( amountSelector( wrapper ).props( 'messages' ) ).toEqual( { error: 'donate_interface-smallamount-error' } );
 	} );
 
 	it( 'names the minimum in the donation currency in the amount error', async () => {
 		await mountForm( {}, { currency: 'SEK' } );
 		// 1 USD is 9.49 SEK, not rounded up to a whole krona, like the mustache forms
-		expect( mw.msg ).toHaveBeenCalledWith( 'combowiki-error-select-amount', expect.stringContaining( '9.49' ) );
+		expect( mw.msg ).toHaveBeenCalledWith( 'donate_interface-smallamount-error', expect.stringContaining( '9.49' ) );
 	} );
 
 	it( 'accepts an amount over the converted minimum but under the next whole unit', async () => {
@@ -522,7 +522,7 @@ describe( 'ComboWiki payment form validation before a payment method', () => {
 		expect( canSelectPaymentMethod( wrapper ) ).toBe( false );
 		await wrapper.vm.$nextTick();
 		expect( optInFieldset( wrapper ).props( 'status' ) ).toBe( 'error' );
-		expect( optInFieldset( wrapper ).props( 'messages' ) ).toEqual( { error: 'combowiki-error-select-email-option' } );
+		expect( optInFieldset( wrapper ).props( 'messages' ) ).toEqual( { error: 'donate_interface-error-msg-opt_in' } );
 	} );
 
 	it( 'clears the opt in error as soon as the donor answers', async () => {

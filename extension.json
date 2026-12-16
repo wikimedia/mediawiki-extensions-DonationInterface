@@ -621,7 +621,6 @@
 				"modules/ext.donationInterface.comboWiki/components/DonateButton.vue"
 			],
 			"messages": [
-				"combowiki-title",
 				"combowiki-amount-heading-once",
 				"combowiki-amount-heading-monthly",
 				"combowiki-amount-heading-annual",
@@ -640,12 +639,10 @@
 				"combowiki-stay-in-touch-heading",
 				"combowiki-optin-yes",
 				"combowiki-optin-no",
-				"combowiki-payment-failed",
 				"donate_interface-processing-error",
 				"donate_interface-error-reference",
 				"combowiki-payment-incomplete",
 				"combowiki-monthly-convert-failed",
-				"combowiki-payment-method-heading",
 				"combowiki-method-card",
 				"combowiki-method-paypal",
 				"combowiki-method-venmo",
@@ -656,10 +653,9 @@
 				"combowiki-method-group-instant",
 				"combowiki-method-group-other",
 				"combowiki-selected-method-heading",
-				"combowiki-selected-method-heading-card",
+				"donate_interface-ccdc-button",
 				"combowiki-change-payment-method",
 				"combowiki-your-details-heading",
-				"combowiki-donor-billing-heading",
 				"donate_interface-email-explain",
 				"donate_interface-donor-street_address",
 				"donate_interface-donor-postal_code-us",
@@ -766,10 +762,10 @@
 				"donate_interface-bt-account_holder",
 				"donate_interface-ach-invalid-account-number-count",
 				"donate_interface-ach-invalid-routing-number-count",
-				"combowiki-error-select-amount",
+				"donate_interface-smallamount-error",
 				"donate_interface-error-msg-invalid-amount",
 				"donate_interface-bigamount-error",
-				"combowiki-error-select-email-option"
+				"donate_interface-error-msg-opt_in"
 			]
 		},
 		"ext.donationInterface.comboWikiStyles": {

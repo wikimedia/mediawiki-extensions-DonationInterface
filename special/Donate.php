@@ -383,7 +383,7 @@ class Donate extends UnlistedSpecialPage {
 
 		$this->setHeaders();
 		$this->outputHeader();
-		$out->setPageTitleMsg( $this->msg( 'combowiki-title' ) );
+		$out->setPageTitleMsg( $this->msg( 'donate_interface' ) );
 
 		// Populate basic routing parameters needed by JS environment
 		$this->routingParams = [
@@ -768,7 +768,7 @@ class Donate extends UnlistedSpecialPage {
 	private function renderPage(): void {
 		$this->setHeaders();
 		$this->outputHeader();
-		$this->getOutput()->setPageTitleMsg( $this->msg( 'combowiki-title' ) );
+		$this->getOutput()->setPageTitleMsg( $this->msg( 'donate_interface' ) );
 
 		// Expose server-side config to the Vue app.
 		$this->getHookContainer()->register(

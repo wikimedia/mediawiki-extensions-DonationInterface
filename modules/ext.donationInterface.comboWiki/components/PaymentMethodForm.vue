@@ -383,7 +383,7 @@ module.exports = exports = defineComponent( {
 		 */
 		const paymentMethodConfig = {
 			card: {
-				heading: mw.message( 'combowiki-selected-method-heading-card' ).text(),
+				heading: mw.message( 'donate_interface-ccdc-button' ).text(),
 				label: mw.message( 'combowiki-method-card' ).text(),
 				component: 'card-form',
 				error: onError,
@@ -393,7 +393,7 @@ module.exports = exports = defineComponent( {
 				instant: false
 			},
 			adyen_card: {
-				heading: mw.message( 'combowiki-selected-method-heading-card' ).text(),
+				heading: mw.message( 'donate_interface-ccdc-button' ).text(),
 				label: mw.message( 'combowiki-method-card' ).text(),
 				// labelComponent: 'credit-card-icons', // use icon later when design ready
 				labelProps: { brands: adyenCardBrands },
