@@ -950,13 +950,13 @@ class Donate extends UnlistedSpecialPage {
 		$rulesForMethods = [];
 		$sharedRules = [];
 		foreach ( $paymentMethods as $paymentMethod ) {
-			$adapter = $this->adapters[$paymentMethod['gateway']] ?? null;
-			if ( !$adapter ) {
-				continue;
-			}
+			$adapterConfig = $this->gatewayConfigurationFactory->getConfigurationForGatewayAndVariant(
+				$paymentMethod['gateway'], $this->donationDetails->getValue( 'variant' )
+			);
+			$fieldConfig = new FieldConfig( $adapterConfig );
 			$paymentMethodKey = $paymentMethod['submethod'] ?? $paymentMethod['method'];
-			$rules = $adapter->getClientSideValidationRules(
-				[ 'country' => $country, 'payment_method' => $paymentMethod['method'] ]
+			$rules = $fieldConfig->getClientSideValidationRules(
+				$country, $paymentMethod['method'] ?? null, $paymentMethod['submethod'] ?? null
 			);
 			// Transformer rules come back for every method, so keep only the fields this method shows
 			$rules = array_intersect_key( $rules, $formFields['method'][$paymentMethodKey] );
@@ -966,10 +966,13 @@ class Donate extends UnlistedSpecialPage {
 			$rulesForMethods[$paymentMethodKey] =
 				MessageUtils::translateValidationRules( $rules, $country, $language ) ?: (object)[];
 		}
-
+		// Use adyen as the default adapter to get shared validation rules (currently only employer)
+		$adyenConfig = $this->gatewayConfigurationFactory->getConfigurationForGatewayAndVariant(
+			'adyen', $this->donationDetails->getValue( 'variant' )
+		);
+		$fieldConfig = new FieldConfig( $adyenConfig );
 		$sharedRules = array_intersect_key(
-			$this->getSelectedAdapter()->getClientSideValidationRules( [ 'country' => $country ] ),
-			$formFields['shared']
+			$fieldConfig->getClientSideValidationRules( $country ), $formFields['shared']
 		);
 
 		return [

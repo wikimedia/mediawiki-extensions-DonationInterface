@@ -112,4 +112,38 @@ class FieldConfig {
 	public static function isThirdPartyFormPaymentMethod( ?string $paymentMethod ): bool {
 		return in_array( $paymentMethod, [ 'google', 'apple', 'venmo', 'paypal', 'amazon' ] );
 	}
+
+	/**
+	 * @param string $country
+	 * @param string|null $paymentMethod
+	 * @param string|null $paymentSubmethod
+	 * @return array
+	 */
+	public function getClientSideValidationRules(
+		string $country, ?string $paymentMethod = null, ?string $paymentSubmethod = null
+	): array {
+		// Start with the server required field validations.
+		$requiredRules = [];
+		foreach ( $this->getRequiredFields( $country, $paymentMethod, $paymentSubmethod ) as $field ) {
+			$key = 'donate_interface-error-msg-' . $field;
+			$requiredRules[$field] = [
+				[
+					'required' => true,
+					'messageKey' => $key,
+				]
+			];
+		}
+
+		$transformerRules = [];
+		foreach ( $this->adapterConfig['transformers'] ?? [] as $transformerClass ) {
+			if ( is_a( $transformerClass, 'ClientSideValidationHelper', true ) ) {
+				$transformer = new $transformerClass();
+				$transformer->getClientSideValidation(
+					[ 'country' => $country ],
+					$transformerRules
+				);
+			}
+		}
+		return array_merge_recursive( $requiredRules, $transformerRules );
+	}
 }

@@ -2677,28 +2677,20 @@ abstract class GatewayAdapter implements GatewayType {
 	 * @return array
 	 */
 	public function getClientSideValidationRules( ?array $knownData = null ): array {
-		// Start with the server required field validations.
-		$requiredRules = [];
-		foreach ( $this->getRequiredFields( $knownData ) as $field ) {
-			$key = 'donate_interface-error-msg-' . $field;
-			$requiredRules[$field] = [
-				[
-					'required' => true,
-					'messageKey' => $key,
-				]
-			];
+		if ( $knownData === null ) {
+			$knownData = $this->getData_Unstaged_Escaped();
 		}
 
-		$transformerRules = [];
-		foreach ( $this->data_transformers as $transformer ) {
-			if ( $transformer instanceof ClientSideValidationHelper ) {
-				$transformer->getClientSideValidation(
-					$this->unstaged_data,
-					$transformerRules
-				);
-			}
+		if ( !$knownData['country'] ) {
+			return [];
 		}
-		return array_merge_recursive( $requiredRules, $transformerRules );
+
+		$fieldConfig = new FieldConfig( $this->config );
+		return $fieldConfig->getClientSideValidationRules(
+			$knownData['country'],
+			$knownData['payment_method'] ?? null,
+			$knownData['payment_submethod'] ?? null
+		);
 	}
 
 	/**
