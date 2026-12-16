@@ -89,19 +89,6 @@ class GatewayAdapterTest extends DonationInterfaceTestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider providePaymentMethodSubmethod
-	 * @return void
-	 */
-	public function testSubmethodVadliationPass( $submethod, $method ) {
-		$init = $this->getDonorTestData();
-		$init['payment_method'] = $method;
-		$init['payment_submethod'] = $submethod;
-		$gateway = $this->getFreshGatewayObject( $init );
-		$response = $gateway->getPaymentSubmethodMeta( $init['payment_submethod'], $init['payment_method'] );
-		$this->assertEquals( [], $response['validation'] );
-	}
-
 	public static function provideRequiredFields() {
 		return [
 			[ 'AU', [

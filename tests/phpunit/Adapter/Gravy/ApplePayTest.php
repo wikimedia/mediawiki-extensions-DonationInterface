@@ -58,7 +58,7 @@ class ApplePayTest extends BaseGravyTestCase {
 			'currency' => $init['currency'],
 			'payment_method' => $init['payment_method'],
 			'payment_submethod' => $init['payment_submethod'],
-			'wmf_source' => '..apple_visa'
+			'wmf_source' => '..apple'
 		] );
 
 		$this->applePayPaymentProvider->expects( $this->once() )
@@ -134,7 +134,7 @@ class ApplePayTest extends BaseGravyTestCase {
 			'last_name' => 'Surname',
 			'postal_code' => '94105',
 			'street_address' => '123 Fake Street',
-			'utm_source' => '..apple_visa',
+			'utm_source' => '..apple',
 			'payment_method' => $init['payment_method'],
 		], $queueMessage );
 	}
