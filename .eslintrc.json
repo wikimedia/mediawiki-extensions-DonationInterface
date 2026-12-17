@@ -41,6 +41,7 @@
 		"no-var": "warn",
 		"prefer-const": "warn",
 		"no-jquery/no-done-fail": "warn",
+		"no-jquery/no-jquery-ui": "warn",
 		"mediawiki/no-cookie": "warn"
 	},
 	"settings": {
