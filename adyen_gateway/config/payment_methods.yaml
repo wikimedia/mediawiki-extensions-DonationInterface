@@ -43,10 +43,13 @@ google:
   label: Google Pay
   validation:
     country: true
-    city: false
+    name: false
+    email: false
+    address: false
     street_address: false
     postal_code: false
-    address: false
+    fiscal_number: false
+    state_province: false
 bt:
   recurring: false
   label: Bank Transfer
