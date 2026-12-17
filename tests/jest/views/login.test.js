@@ -1,4 +1,4 @@
-/* global jest global describe it expect beforeEach afterEach*/
+/* global jest describe it expect beforeEach afterEach*/
 
 const VueTestUtils = require( '@vue/test-utils' );
 const LoginView = require( '../../../modules/ext.donationInterface.donorPortal/views/LoginView.vue' );

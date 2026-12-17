@@ -1,4 +1,4 @@
-/* global global jest describe it expect beforeEach afterEach*/
+/* global jest describe it expect beforeEach afterEach*/
 jest.mock( 'vue-router', () => ( Object.assign( jest.requireActual( 'vue-router' ), { useRoute: jest.fn() } ) ) );
 
 const VueTestUtils = require( '@vue/test-utils' );

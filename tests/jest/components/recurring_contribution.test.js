@@ -1,4 +1,4 @@
-/* global global describe it expect beforeEach afterEach*/
+/* global describe it expect beforeEach afterEach*/
 const VueTestUtils = require( '@vue/test-utils' );
 const RecurringContributionComponent = require( '../../../modules/ext.donationInterface.donorPortal/components/RecurringContributionComponent.vue' );
 const { recurring_monthly: recurring_mock } = require( '../mocks/contribution_mock.mock.js' );

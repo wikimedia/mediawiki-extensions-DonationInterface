@@ -1,4 +1,4 @@
-/* global jest global describe it expect beforeEach */
+/* global jest describe it expect beforeEach */
 
 const ApiUtils = require( '../../modules/ext.donationInterface.donorPortal/ApiUtils.js' );
 

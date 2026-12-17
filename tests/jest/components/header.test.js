@@ -1,4 +1,4 @@
-/* global global jest describe it expect beforeEach afterEach*/
+/* global jest describe it expect beforeEach afterEach*/
 
 const { when } = require( 'jest-when' );
 const VueTestUtils = require( '@vue/test-utils' );
