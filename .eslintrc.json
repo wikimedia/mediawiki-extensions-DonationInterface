@@ -49,6 +49,10 @@
 	},
 	"overrides": [
 		{
+			"files": [ "Gruntfile.js" ],
+			"extends": [ "wikimedia/server" ]
+		},
+		{
 			"files": [
 				"modules/ext.donationInterface.comboWiki/**/*.{js,vue}",
 				"modules/ext.donationInterface.donorPortal/**/*.{js,vue}"
