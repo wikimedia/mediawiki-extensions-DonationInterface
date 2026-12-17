@@ -1,4 +1,4 @@
-/* global describe it expect jest beforeEach global */
+/* global describe it expect jest beforeEach */
 jest.mock( 'ext.donationInterface.walletFallback', () => ( {
 	hasValidWalletName: jest.fn(),
 	hasValidWalletEmail: jest.fn(),

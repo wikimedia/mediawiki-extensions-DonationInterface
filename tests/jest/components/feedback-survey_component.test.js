@@ -1,4 +1,4 @@
-/* global global describe it expect beforeEach afterEach*/
+/* global describe it expect beforeEach afterEach*/
 
 const VueTestUtils = require( '@vue/test-utils' );
 const FeedbackSurveyComponent = require( '../../../modules/ext.donationInterface.donorPortal/components/FeedbackSurveyComponent.vue' );
