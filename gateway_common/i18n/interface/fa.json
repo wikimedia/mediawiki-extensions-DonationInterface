@@ -116,6 +116,7 @@
 	"donate_interface-error-msg-issuer_id": "بانک",
 	"donate_interface-donate-error-try-a-different-card": "لطفاً [$1 کارت‌های مختلف را امتحان کنید] یا یکی از [$2 روش‌های دیگر برای دادن] ما یا با ما در $3 تماس بگیرید",
 	"donate_interface-donate-error-try-again-html": "لطفاً <a href=\"$1\">try again</a>، یکی از <a href=\"$2\">other ways to give</a> ما را امتحان کنید، یا با ما در <a href=\"mailto:$3\">$3</a> تماس بگیرید.",
+	"donate_interface-donation-cancelled-header": "تراکنش شما با موفقیت لغو شد",
 	"donate_interface-donate-error-thank-you-for-your-support": "از حمایتتان سپاسگزاریم!",
 	"donate_interface-error-no-form": "ما قادر به پیدا کردن شکل کمک مطابق پارامتر‌های شما نبودیم.لطفاً برای اطلاعات بیشتر با [mailto:$1 our help team] تماس بگیرید.",
 	"donate_interface-error-reference": "شماره خطا: $1",
