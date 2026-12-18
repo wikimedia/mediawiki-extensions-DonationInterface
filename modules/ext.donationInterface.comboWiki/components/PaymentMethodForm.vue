@@ -541,6 +541,25 @@ module.exports = exports = defineComponent( {
 		// browser can use the method, false if it can't
 		const availability = reactive( {} );
 
+		// Frequency => the paymentMethodConfig flag that says whether a method allows it
+		const frequencySupportFlag = {
+			once: 'supportsOneTime',
+			month: 'supportsMonthly',
+			year: 'supportsAnnual'
+		};
+
+		/**
+		 * @param {string} method Payment method key
+		 * @param {string} frequency Donation frequency, e.g. once or month
+		 * @return {boolean} Whether the method can be used at that frequency
+		 */
+		const supportsFrequency = ( method, frequency ) => {
+			// e.g. once => 'supportsOneTime'
+			const flag = frequencySupportFlag[ frequency ];
+			// Only a flag set to false blocks a method; a missing flag means supported
+			return paymentMethodConfig[ method ][ flag ] !== false;
+		};
+
 		/**
 		 * Returns the payment methods offered for the current donation.
 		 * Using computed for the caching property to ensure the list is only regenerated when
@@ -549,10 +568,9 @@ module.exports = exports = defineComponent( {
 		 * @return {string[]} The list of available payment method keys.
 		 */
 		const availablePaymentMethods = computed( () => {
-			const isOneTime = props.donation.frequency === 'once';
 			const methods = [];
 			for ( const [ method, config ] of Object.entries( paymentMethodConfig ) ) {
-				if ( isOneTime && config.supportsOneTime === false ) {
+				if ( !supportsFrequency( method, props.donation.frequency ) ) {
 					continue;
 				}
 				if ( !isOfferedByServer( method ) ) {
@@ -678,6 +696,17 @@ module.exports = exports = defineComponent( {
 			selectedPaymentMethod.value = '';
 			ctx.emit( 'onPaymentMethodChange', '' );
 		};
+
+		// Back to the picker when the donor changes to a frequency the selected method
+		// doesn't support (e.g. ACH, then once).
+		// Like changeMethod, keeps what the donor entered and doesn't run validation.
+		watch( () => props.donation.frequency, ( frequency ) => {
+			const method = selectedPaymentMethod.value;
+			if ( method && !supportsFrequency( method, frequency ) ) {
+				selectedPaymentMethod.value = '';
+				ctx.emit( 'onPaymentMethodChange', '' );
+			}
+		} );
 
 		/**
 		 * Once the new view has faded in, moves focus to it so keyboard and screen
