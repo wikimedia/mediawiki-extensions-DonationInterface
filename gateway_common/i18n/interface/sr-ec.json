@@ -292,7 +292,7 @@
 	"donate_interface-credit-card-type": "Врста кредитне картице",
 	"donate_interface-credit-card-number": "Број картице",
 	"donate_interface-credit-card-number-abbreviated": "Број картице",
-	"donate_interface-credit-card-expiration": "Рок важења картице",
+	"donate_interface-credit-card-expiration": "Датум истека",
 	"donate_interface-card-expiration": "Рок важења картице",
 	"donate_interface-expiry-date-field-placeholder": "ММ/ГГ",
 	"donate_interface-select-month-of-expiration": "Изаберите месец истека",
