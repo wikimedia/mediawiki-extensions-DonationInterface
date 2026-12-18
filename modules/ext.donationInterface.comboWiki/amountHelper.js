@@ -301,20 +301,26 @@ function getPreviousContribution( params ) {
 /**
  * Picks the preset amounts for a donor's previous contribution, which emails put in the URL,
  * like adjustHPC() and pickAmountArray() in the donate wiki's MediaWiki:DonationForm.js.
+ * The hpcSet URL param picks a named set of rows, e.g. FY2526_Annual, or else the default set
+ * is used. Like the donate wiki, hpcSet works without hpc or mrc too, for the Major Gifts
+ * appeals, as if the previous contribution was 0.
  *
  * @param {string} currency The donation currency
- * @param {Object} params The URL page params with maybe 'hpc', 'mrc', 'hpcCurrency'
- * @return {number[]|null} null when the URL has no hpc or mrc, or when they can't pick
+ * @param {Object} params The URL page params with maybe 'hpc', 'mrc', 'hpcCurrency', 'hpcSet'
+ * @return {number[]|null} null when the URL has no hpc, mrc or hpcSet, or when they can't pick
  *  amounts for this currency: hpcCurrency is another currency, or the currency has no rows
  * @throws {Error} Saying why hpc or mrc can't be used despite being set
  */
 function getHpcPresetAmounts( currency, params ) {
-	if ( !params.hpc && !params.mrc ) {
+	if ( !params.hpc && !params.mrc && !params.hpcSet ) {
 		return null;
 	}
-	const previousContribution = getPreviousContribution( params );
-	if ( previousContribution === null ) {
+	let previousContribution = getPreviousContribution( params );
+	if ( previousContribution === null && !params.hpcSet ) {
 		throw new Error( 'hpc and mrc are not numbers' );
+	} else if ( previousContribution === null ) {
+		// Like the donate wiki, hpcSet is used even without hpc, for the Major Gifts appeals
+		previousContribution = 0;
 	}
 	// An amount in hpcCurrency can't pick the amounts for another currency, e.g. when the
 	// donor is geolocated somewhere else than the email expected
@@ -323,10 +329,15 @@ function getHpcPresetAmounts( currency, params ) {
 	if ( isOtherCurrency || !sets ) {
 		return null;
 	}
+	// Own properties only, unlike the donate wiki's 'in', so an hpcSet like 'constructor'
+	// isn't taken for a set
+	const rows = Object.prototype.hasOwnProperty.call( sets, params.hpcSet ) ?
+		sets[ params.hpcSet ] :
+		sets.default;
 
 	// The last row the previous contribution reaches
 	let amounts = null;
-	for ( const [ lowestContribution, rowAmounts ] of sets.default ) {
+	for ( const [ lowestContribution, rowAmounts ] of rows ) {
 		if ( lowestContribution > previousContribution ) {
 			break;
 		}
@@ -339,15 +350,32 @@ function getHpcPresetAmounts( currency, params ) {
 }
 
 /**
+ * Whether the hpcSet URL param names a set the currency doesn't have, though the currency has
+ * named sets. The donate wiki then uses the default set without saying so, but a set name with
+ * a typo in an email is worth logging. Currencies with only a default set, like JPY, use it for
+ * any hpcSet, and hpc isn't used when hpcCurrency is another currency, so neither is logged.
+ *
+ * @param {string} currency
+ * @param {Object} params The URL page params with maybe 'hpcSet' and 'hpcCurrency'
+ * @return {boolean}
+ */
+function isUnknownHpcSet( currency, params ) {
+	const sets = HPC_PRESET_AMOUNTS[ currency ];
+	const isOtherCurrency = !!params.hpcCurrency && params.hpcCurrency !== currency;
+	return !!params.hpcSet && !!sets && !isOtherCurrency && Object.keys( sets ).length > 1 &&
+		!Object.prototype.hasOwnProperty.call( sets, params.hpcSet );
+}
+
+/**
  * The preset amounts to offer as buttons: the ones from amountOptions in the URL when all 7 are
- * valid, or else the ones the donor's previous contribution (hpc or mrc) picks, or else the
- * default presets. URL params that are there but invalid are logged, so the banner or email can
- * be fixed. A new currency reloads the page without these URL params, see PaymentForm's
+ * valid, or else the ones the donor's previous contribution (hpc or mrc) and hpcSet pick, or else
+ * the default presets. URL params that are there but invalid are logged, so the banner or email
+ * can be fixed. A new currency reloads the page without these URL params, see PaymentForm's
  * onCountryChange.
  *
  * @param {string} currency The donation currency
- * @param {Object} params The page params, with 'amountOptions', 'hpc', 'mrc' and 'hpcCurrency'
- *  from the URL
+ * @param {Object} params The page params, with 'amountOptions', 'hpc', 'mrc', 'hpcCurrency' and
+ *  'hpcSet' from the URL
  * @return {number[]}
  */
 function getPresetAmounts( currency, params ) {
@@ -365,7 +393,16 @@ function getPresetAmounts( currency, params ) {
 		}
 	}
 
-	if ( params.hpc || params.mrc ) {
+	if ( params.hpc || params.mrc || params.hpcSet ) {
+		if ( isUnknownHpcSet( currency, params ) ) {
+			mw.log.warn( 'combowiki hpcSet not found, using the default set.', params.hpcSet );
+			logClientError( {
+				// The value comes from the URL, so it is cut short in case it is long
+				message: `Unknown hpcSet '${ String( params.hpcSet ).slice( 0, 50 ) }' for ${ currency }. ` +
+					'Using the default set.',
+				file: 'amountHelper.js'
+			} );
+		}
 		try {
 			const hpcAmounts = getHpcPresetAmounts( currency, params );
 			if ( hpcAmounts ) {

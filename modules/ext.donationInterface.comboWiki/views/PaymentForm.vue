@@ -406,7 +406,8 @@ module.exports = exports = defineComponent( {
 		 */
 		keepPresetAmountParamsInUrl( url, previousCurrency, newCurrency ) {
 			if ( newCurrency !== previousCurrency ) {
-				[ 'amountOptions', 'hpc', 'mrc', 'hpcCurrency' ].forEach( ( param ) => url.searchParams.delete( param ) );
+				const amountParams = [ 'amountOptions', 'hpc', 'mrc', 'hpcCurrency', 'hpcSet' ];
+				amountParams.forEach( ( param ) => url.searchParams.delete( param ) );
 			}
 		},
 		/**

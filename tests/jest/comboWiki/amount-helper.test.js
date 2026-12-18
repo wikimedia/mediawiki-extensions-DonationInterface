@@ -79,7 +79,7 @@ describe( 'getPresetAmounts with amountOptions', () => {
 } );
 
 /**
- * @param {Object} urlParams The hpc, mrc, hpcCurrency and amountOptions URL params
+ * @param {Object} urlParams The hpc, mrc, hpcCurrency, hpcSet and amountOptions URL params
  * @param {string} [currency]
  * @return {number[]}
  */
@@ -156,5 +156,66 @@ describe( 'getPresetAmounts with hpc and mrc', () => {
 		expect( logClientError ).toHaveBeenCalledWith( expect.objectContaining( {
 			message: expect.stringContaining( 'Trying hpc or the default presets' )
 		} ) );
+	} );
+} );
+
+describe( 'getPresetAmounts with hpcSet', () => {
+	it( 'offers the row of the named set the previous contribution reaches', () => {
+		// The example in T435682, where the default set gives 10, 15, 20, 25, 35, 50, 100
+		expect( hpcPresetsFor( { hpc: '10', hpcSet: 'FY2526_Annual' } ) ).toEqual( [ 15, 20, 25, 35, 50, 75, 100 ] );
+		expect( hpcPresetsFor( { hpc: '300', hpcSet: 'MVP' } ) ).toEqual( [ 250, 450, 750, 1000, 1500, 2000, 5000 ] );
+		expect( hpcPresetsFor( { mrc: '1500', hpcSet: 'MG_2526_500_9999' } ) )
+			.toEqual( [ 1500, 2000, 2500, 3000, 3750, 4500, 5000 ] );
+		expect( logClientError ).not.toHaveBeenCalled();
+	} );
+
+	it( 'offers the first row of the set without hpc or mrc, for the Major Gifts appeals', () => {
+		expect( hpcPresetsFor( { hpcSet: 'MG_1000' } ) ).toEqual( [ 1000, 2000, 3000, 4000, 5000, 7500, 10000 ] );
+		expect( hpcPresetsFor( { hpcSet: 'FY2526_MinPlus' } ) ).toEqual( [ 4.5, 7, 10, 20, 25, 35, 50 ] );
+		expect( logClientError ).not.toHaveBeenCalled();
+	} );
+
+	it( 'offers the sets of the donation currency', () => {
+		expect( hpcPresetsFor( { hpcSet: 'FY2526_MinPlus' }, 'GBP' ) ).toEqual( [ 4, 7, 10, 20, 25, 35, 50 ] );
+		expect( hpcPresetsFor( { hpcSet: 'FY2526_AvgGiftPlus' }, 'EUR' ) ).toEqual( [ 2.5, 5, 10, 15, 20, 35, 50 ] );
+		expect( hpcPresetsFor( { hpcSet: 'MG_2526_10K' }, 'GBP' ) )
+			.toEqual( [ 5000, 7500, 10000, 12500, 15000, 17500, 20000 ] );
+		// CAD uses the USD sets, MVP being only in USD
+		expect( hpcPresetsFor( { hpc: '300', hpcSet: 'MVP' }, 'CAD' ) ).toEqual( [ 250, 450, 750, 1000, 1500, 2000, 5000 ] );
+	} );
+
+	it( 'offers the default set, and logs nothing, for a currency with only the default set', () => {
+		expect( hpcPresetsFor( { hpc: '1200', hpcSet: 'FY2526_Annual' }, 'JPY' ) )
+			.toEqual( [ 1000, 1500, 2500, 4000, 5000, 10000, 15000 ] );
+		expect( logClientError ).not.toHaveBeenCalled();
+	} );
+
+	it( 'offers the default set for a set the currency does not have, and logs it', () => {
+		expect( hpcPresetsFor( { hpc: '10', hpcSet: 'FY2526_Typo' } ) ).toEqual( [ 10, 15, 20, 25, 35, 50, 100 ] );
+		// MVP is only in USD
+		expect( hpcPresetsFor( { hpc: '10', hpcSet: 'MVP' }, 'EUR' ) ).toEqual( [ 10, 15, 20, 25, 35, 50, 100 ] );
+		expect( logClientError ).toHaveBeenCalledTimes( 2 );
+		expect( logClientError ).toHaveBeenCalledWith( expect.objectContaining( {
+			message: expect.stringContaining( "Unknown hpcSet 'FY2526_Typo' for USD" )
+		} ) );
+	} );
+
+	it( 'does not read set names from the prototype', () => {
+		expect( hpcPresetsFor( { hpc: '10', hpcSet: 'constructor' } ) ).toEqual( [ 10, 15, 20, 25, 35, 50, 100 ] );
+	} );
+
+	it( 'offers the default presets, and logs nothing, when hpcCurrency is another currency', () => {
+		expect( hpcPresetsFor( { hpcSet: 'MG_1000', hpcCurrency: 'EUR' } ) ).toEqual( DEFAULT_USD_PRESETS );
+		expect( logClientError ).not.toHaveBeenCalled();
+	} );
+
+	it( 'logs nothing for an unknown set when hpcCurrency is another currency', () => {
+		expect( hpcPresetsFor( { hpcSet: 'FY2526_Typo', hpcCurrency: 'EUR' } ) ).toEqual( DEFAULT_USD_PRESETS );
+		expect( logClientError ).not.toHaveBeenCalled();
+	} );
+
+	it( 'prefers valid amountOptions over hpcSet', () => {
+		expect( hpcPresetsFor( { hpcSet: 'MG_1000', amountOptions: '3,15,25,50,100,250,500' } ) )
+			.toEqual( [ 3, 15, 25, 50, 100, 250, 500 ] );
 	} );
 } );

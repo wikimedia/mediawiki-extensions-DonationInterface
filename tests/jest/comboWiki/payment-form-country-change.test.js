@@ -121,4 +121,11 @@ describe( 'ComboWiki country change', () => {
 		expect( query.get( 'currency' ) ).toBe( 'USD' );
 		expect( query.has( 'amountOptions' ) ).toBe( false );
 	} );
+
+	it( 'drops hpc and hpcSet when the currency changes', async () => {
+		const queryString = 'title=Special:Donate&country=IT&hpc=10&hpcSet=FY2526_Annual';
+		const query = await changeCountry( queryString, {}, 'US' );
+		expect( query.has( 'hpc' ) ).toBe( false );
+		expect( query.has( 'hpcSet' ) ).toBe( false );
+	} );
 } );

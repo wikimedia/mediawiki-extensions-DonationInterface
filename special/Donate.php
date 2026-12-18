@@ -155,6 +155,7 @@ class Donate extends UnlistedSpecialPage {
 			'amountOptions' => $this->donationDetails->getValue( 'amountOptions' ),
 			'hpc' => $this->donationDetails->getValue( 'hpc' ),
 			'hpcCurrency' => $this->donationDetails->getValue( 'hpcCurrency' ),
+			'hpcSet' => $this->donationDetails->getValue( 'hpcSet' ),
 			'mrc' => $this->donationDetails->getValue( 'mrc' ),
 			'country' => $country,
 			'currency' => $this->donationDetails->getValue( 'currency', 'USD' ),

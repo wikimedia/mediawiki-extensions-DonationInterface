@@ -170,6 +170,7 @@ class DataIntegrator {
 		'gclid', // conversion parameter
 		'hpc', // the donor's highest previous contribution, from emails, picks the preset amounts
 		'hpcCurrency', // the currency of hpc or mrc
+		'hpcSet', // the named set of preset amounts that hpc picks from, e.g. 'FY2526_Annual'
 		'last_name',
 		'last_name_phonetic',
 		'mrc', // the donor's most recent contribution, used when there is no hpc
@@ -278,6 +279,7 @@ class DataIntegrator {
 		'country',
 		'hpc', // the donor's highest previous contribution, from emails, picks the preset amounts
 		'hpcCurrency', // the currency of hpc or mrc
+		'hpcSet', // the named set of preset amounts that hpc picks from, e.g. 'FY2526_Annual'
 		'mrc', // the donor's most recent contribution, used when there is no hpc
 		'payment_method'
 	];
