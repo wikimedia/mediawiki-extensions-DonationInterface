@@ -573,6 +573,7 @@
 				"modules/ext.donationInterface.comboWiki/frequencyOptions.js",
 				"modules/ext.donationInterface.comboWiki/amountHelper.js",
 				"modules/ext.donationInterface.comboWiki/hpcAmounts.js",
+				"modules/ext.donationInterface.comboWiki/minPlusAmounts.js",
 				"modules/ext.donationInterface.comboWiki/utils.js",
 				"modules/ext.donationInterface.comboWiki/walletAvailability.js",
 				"modules/ext.donationInterface.comboWiki/variantHelper.js",

@@ -171,6 +171,7 @@ class DataIntegrator {
 		'hpc', // the donor's highest previous contribution, from emails, picks the preset amounts
 		'hpcCurrency', // the currency of hpc or mrc
 		'hpcSet', // the named set of preset amounts that hpc picks from, e.g. 'FY2526_Annual'
+		'minPlus', // '1' or 'true' raises the lowest preset amounts, from banners
 		'last_name',
 		'last_name_phonetic',
 		'mrc', // the donor's most recent contribution, used when there is no hpc
@@ -280,6 +281,7 @@ class DataIntegrator {
 		'hpc', // the donor's highest previous contribution, from emails, picks the preset amounts
 		'hpcCurrency', // the currency of hpc or mrc
 		'hpcSet', // the named set of preset amounts that hpc picks from, e.g. 'FY2526_Annual'
+		'minPlus', // '1' or 'true' raises the lowest preset amounts, from banners
 		'mrc', // the donor's most recent contribution, used when there is no hpc
 		'payment_method'
 	];

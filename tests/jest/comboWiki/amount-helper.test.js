@@ -79,7 +79,7 @@ describe( 'getPresetAmounts with amountOptions', () => {
 } );
 
 /**
- * @param {Object} urlParams The hpc, mrc, hpcCurrency, hpcSet and amountOptions URL params
+ * @param {Object} urlParams The hpc, mrc, hpcCurrency, hpcSet, amountOptions and minPlus URL params
  * @param {string} [currency]
  * @return {number[]}
  */
@@ -217,5 +217,51 @@ describe( 'getPresetAmounts with hpcSet', () => {
 	it( 'prefers valid amountOptions over hpcSet', () => {
 		expect( hpcPresetsFor( { hpcSet: 'MG_1000', amountOptions: '3,15,25,50,100,250,500' } ) )
 			.toEqual( [ 3, 15, 25, 50, 100, 250, 500 ] );
+	} );
+} );
+describe( 'getPresetAmounts with minPlus', () => {
+	it( 'raises the lowest default presets', () => {
+		// The example in T435682, country=US&minPlus=1
+		expect( hpcPresetsFor( { minPlus: '1' } ) ).toEqual( [ 4.5, 7, 10, 20, 30, 50, 100 ] );
+		expect( hpcPresetsFor( { minPlus: 'true' } ) ).toEqual( [ 4.5, 7, 10, 20, 30, 50, 100 ] );
+	} );
+
+	it.each( [ '0', 'false', 'yes', '' ] )( 'does nothing for minPlus=%s', ( minPlus ) => {
+		expect( hpcPresetsFor( { minPlus } ) ).toEqual( DEFAULT_USD_PRESETS );
+	} );
+
+	it( 'raises the lowest amounts hpc or hpcSet picked, when they are the usual lowest ones', () => {
+		expect( hpcPresetsFor( { hpc: '0', minPlus: '1' } ) ).toEqual( [ 4.5, 7, 10, 20, 25, 35, 50 ] );
+		expect( hpcPresetsFor( { hpc: '0', minPlus: '1' }, 'GBP' ) ).toEqual( [ 4, 7, 10, 20, 25, 35, 50 ] );
+		expect( hpcPresetsFor( { hpc: '0', minPlus: '1' }, 'EUR' ) ).toEqual( [ 4.5, 7, 10, 20, 25, 35, 50 ] );
+		// CAD uses the USD lookup
+		expect( hpcPresetsFor( { hpc: '0', minPlus: '1' }, 'CAD' ) ).toEqual( [ 4.5, 7, 10, 20, 25, 35, 50 ] );
+		expect( hpcPresetsFor( { hpc: '0', minPlus: '1' }, 'JPY' ) )
+			.toEqual( [ 1000, 2000, 3000, 4000, 5000, 10000, 15000 ] );
+		expect( hpcPresetsFor( { hpcSet: 'FY2526_AvgGiftPlus', minPlus: '1' } ) ).toEqual( [ 4.5, 7, 10, 15, 20, 35, 50 ] );
+	} );
+
+	it( 'keeps the amounts a higher hpc or a set picked', () => {
+		expect( hpcPresetsFor( { hpc: '10', minPlus: '1' } ) ).toEqual( [ 10, 15, 20, 25, 35, 50, 100 ] );
+		expect( hpcPresetsFor( { hpcSet: 'MG_1000', minPlus: '1' } ) ).toEqual( [ 1000, 2000, 3000, 4000, 5000, 7500, 10000 ] );
+		expect( hpcPresetsFor( { hpcSet: 'FY2526_MinPlus', minPlus: '1' } ) ).toEqual( [ 4.5, 7, 10, 20, 25, 35, 50 ] );
+	} );
+
+	it( 'does not change the rows other links use', () => {
+		hpcPresetsFor( { hpc: '0', minPlus: '1' } );
+		expect( hpcPresetsFor( { hpc: '0' } ) ).toEqual( [ 2.75, 5, 10, 20, 25, 35, 50 ] );
+	} );
+
+	it( 'keeps the amounts of a currency without a lookup', () => {
+		expect( hpcPresetsFor( { minPlus: '1' }, 'BRL' ) ).toEqual( hpcPresetsFor( {}, 'BRL' ) );
+	} );
+
+	it( 'keeps valid amountOptions as the banner sent them', () => {
+		expect( hpcPresetsFor( { minPlus: '1', amountOptions: '2.75,5,10,20,30,50,100' } ) )
+			.toEqual( [ 2.75, 5, 10, 20, 30, 50, 100 ] );
+	} );
+
+	it( 'raises the default presets when amountOptions is invalid', () => {
+		expect( hpcPresetsFor( { minPlus: '1', amountOptions: '5,10,20' } ) ).toEqual( [ 4.5, 7, 10, 20, 30, 50, 100 ] );
 	} );
 } );

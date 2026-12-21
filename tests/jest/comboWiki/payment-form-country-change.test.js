@@ -128,4 +128,9 @@ describe( 'ComboWiki country change', () => {
 		expect( query.has( 'hpc' ) ).toBe( false );
 		expect( query.has( 'hpcSet' ) ).toBe( false );
 	} );
+
+	it( 'keeps minPlus when the currency changes', async () => {
+		const query = await changeCountry( 'title=Special:Donate&country=IT&minPlus=1', {}, 'US' );
+		expect( query.get( 'minPlus' ) ).toBe( '1' );
+	} );
 } );

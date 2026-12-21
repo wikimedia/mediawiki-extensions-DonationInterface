@@ -3,6 +3,7 @@
 const { logClientError } = require( './api.js' );
 
 const HPC_PRESET_AMOUNTS = require( './hpcAmounts.js' );
+const MIN_PLUS_LOOKUP = require( './minPlusAmounts.js' );
 
 const FEE_MULTIPLIER = 0.04;
 const DEFAULT_FEE_MINIMUM = 0.35;
@@ -367,15 +368,39 @@ function isUnknownHpcSet( currency, params ) {
 }
 
 /**
+ * Raises the lowest preset amounts for the minPlus=1 (or minPlus=true) URL param, like
+ * adjustMinAmounts() in the donate wiki's MediaWiki:DonationForm.js. The Nth amount is swapped
+ * only when it is the amount the lookup expects, so the amounts hpc or hpcSet picked are kept.
+ *
+ * @param {number[]} amounts The preset amounts
+ * @param {string} currency
+ * @param {Object} params The page params, with maybe 'minPlus' from the URL
+ * @return {number[]} The amounts, swapped or not, as a new array
+ */
+function applyMinPlus( amounts, currency, params ) {
+	const currencyEntry = MIN_PLUS_LOOKUP[ currency ];
+	if ( ( params.minPlus !== '1' && params.minPlus !== 'true' ) || !currencyEntry ) {
+		return amounts;
+	}
+	const swapped = amounts.slice();
+	Object.keys( currencyEntry ).forEach( ( amount, index ) => {
+		if ( currencyEntry[ amount ].from === swapped[ index ] ) {
+			swapped[ index ] = currencyEntry[ amount ].to;
+		}
+	} );
+	return swapped;
+}
+
+/**
  * The preset amounts to offer as buttons: the ones from amountOptions in the URL when all 7 are
  * valid, or else the ones the donor's previous contribution (hpc or mrc) and hpcSet pick, or else
- * the default presets. URL params that are there but invalid are logged, so the banner or email
- * can be fixed. A new currency reloads the page without these URL params, see PaymentForm's
- * onCountryChange.
+ * the default presets (minPlus raises the lowest of the last two, but never the amountOptions).
+ * URL params that are there but invalid are logged, so the banner or email can be fixed.
+ * A new currency reloads the page without these URL params, see PaymentForm's onCountryChange.
  *
  * @param {string} currency The donation currency
- * @param {Object} params The page params, with 'amountOptions', 'hpc', 'mrc', 'hpcCurrency' and
- *  'hpcSet' from the URL
+ * @param {Object} params The page params, with 'amountOptions', 'hpc', 'mrc', 'hpcCurrency'
+ * 'hpcSet' and 'minPlus' from the URL
  * @return {number[]}
  */
 function getPresetAmounts( currency, params ) {
@@ -406,7 +431,7 @@ function getPresetAmounts( currency, params ) {
 		try {
 			const hpcAmounts = getHpcPresetAmounts( currency, params );
 			if ( hpcAmounts ) {
-				return hpcAmounts;
+				return applyMinPlus( hpcAmounts, currency, params );
 			}
 		} catch ( error ) {
 			mw.log.warn( 'combowiki hpc not used.', error.message );
@@ -420,7 +445,11 @@ function getPresetAmounts( currency, params ) {
 		}
 	}
 
-	return getDefaultPresetAmounts( currency, params.wgDonationInterfaceCurrencyRates || {} );
+	return applyMinPlus(
+		getDefaultPresetAmounts( currency, params.wgDonationInterfaceCurrencyRates || {} ),
+		currency,
+		params
+	);
 }
 
 module.exports = {
