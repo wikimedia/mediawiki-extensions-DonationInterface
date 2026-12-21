@@ -3,7 +3,7 @@
 		<cdx-field class="field" :optional="!isRequired">
 			<cdx-lookup
 				id="combo-employer-name"
-				v-model:selected="selectedEmployerId"
+				v-model:selected="selectedValue"
 				:menu-items="employers"
 				data-autoscroll
 				@input="onInput"
@@ -25,7 +25,19 @@ const { defineComponent, ref } = require( 'vue' );
 const { CdxLookup, CdxField } = require( '@wikimedia/codex' );
 const { apiPost } = require( '../api.js' );
 
-module.exports = defineComponent( {
+/**
+ * Subsidiaries share their parent company's contact ID in the employer list, so the
+ * ID can't tell menu items apart. Each item's value is the ID and the name together.
+ *
+ * @param {number} id
+ * @param {string} name
+ * @return {string}
+ */
+function menuValue( id, name ) {
+	return id + ':' + name;
+}
+
+module.exports = exports = defineComponent( {
 	name: 'EmployerField',
 	components: {
 		'cdx-field': CdxField,
@@ -48,8 +60,8 @@ module.exports = defineComponent( {
 	emits: [ 'update:employer', 'update:employer-id' ],
 	setup( props ) {
 		const employers = ref( [] ),
-			selectedEmployerId = ref( props.employerId ),
-			employersById = {},
+			selectedValue = ref( null ),
+			employersByValue = {},
 			autocompleteCache = {},
 			previouslySelectedEmployersByName = {},
 			selectedEmployerName = '',
@@ -57,18 +69,18 @@ module.exports = defineComponent( {
 			debouncedSearch = null;
 
 		if ( props.employer && props.employerId ) {
-			employers.value.push( {
-				label: props.employer,
-				value: props.employerId
-			} );
+			const value = menuValue( props.employerId, props.employer );
+			employers.value.push( { label: props.employer, value } );
+			employersByValue[ value ] = { id: props.employerId, name: props.employer };
+			selectedValue.value = value;
 		}
 		return {
 			autocompleteCache,
 			debouncedSearch,
 			employers,
-			employersById,
+			employersByValue,
 			previouslySelectedEmployersByName,
-			selectedEmployerId,
+			selectedValue,
 			selectedEmployerName
 		};
 	},
@@ -100,16 +112,15 @@ module.exports = defineComponent( {
 					} else {
 						// transform result to suit autocomplete format; ids come back as
 						// strings from the CSV but the employerId prop is a Number
-						const result = data.result.map( ( item ) => ( {
-								label: item.name,
-								value: Number( item.id )
-							} ) ),
+						const result = data.result.map( ( item ) => {
+								const id = Number( item.id ),
+									itemValue = menuValue( id, item.name );
+								// Store the values in our lookup table so we can get the ID and name on select
+								this.employersByValue[ itemValue ] = { id, name: item.name };
+								return { label: item.name, value: itemValue };
+							} ),
 							// trim results
 							output = result.slice( 0, 10 );
-						// Store the values in our lookup table so we can get the name on select
-						data.result.forEach( ( item ) => {
-							this.employersById[ item.id ] = item.name;
-						} );
 						// cache result
 						this.autocompleteCache[ value ] = output;
 						this.employers = output;
@@ -136,8 +147,7 @@ module.exports = defineComponent( {
 			}
 			if ( this.previouslySelectedEmployersByName[ value ] ) {
 				// Donor has restored the input box to match a previously selected value
-				const employerId = this.previouslySelectedEmployersByName[ value ];
-				this.updateEmployerIdAndName( employerId, value );
+				this.onSelect( this.previouslySelectedEmployersByName[ value ] );
 			}
 			if ( this.selectedEmployerName && !this.selectedEmployerName.startsWith( value ) ) {
 				// Donor is typing something new after selecting something. Reset the name
@@ -145,14 +155,21 @@ module.exports = defineComponent( {
 				this.updateEmployerIdAndName( 0, '' );
 			}
 		},
-		onSelect( employerId ) {
-			const employerName = this.employersById[ employerId ];
-			this.previouslySelectedEmployersByName[ employerName ] = employerId;
-			this.updateEmployerIdAndName( employerId, employerName );
+		onSelect( value ) {
+			const employer = this.employersByValue[ value ];
+			if ( !employer ) {
+				// Codex sets the selection to null when the donor edits the text after selecting
+				// an employer. Null has no entry in employersByValue, so reset here instead of
+				// throwing a TypeError on employer.id below.
+				this.updateEmployerIdAndName( 0, '' );
+				return;
+			}
+			this.previouslySelectedEmployersByName[ employer.name ] = value;
+			this.updateEmployerIdAndName( employer.id, employer.name, value );
 		},
-		updateEmployerIdAndName( employerId, employerName ) {
+		updateEmployerIdAndName( employerId, employerName, value = null ) {
 			this.selectedEmployerName = employerName;
-			this.selectedEmployerId = employerId;
+			this.selectedValue = value;
 			this.$emit( 'update:employer', employerName );
 			this.$emit( 'update:employer-id', employerId );
 		}
