@@ -122,15 +122,15 @@ function getAdyenLocaleAndTranslations( localeFromServer ) {
 	// Adyen supports ar as Arabic - International and doesn't check the country part
 	if ( baseLocaleFromServer !== 'ar' && !adyenSupportedLocale.includes( locale ) ) {
 		translations[ locale ] = {
-			//title
+			// title
 			'creditCard.cardNumber.label': mw.msg( 'donate_interface-credit-card-number' ),
 			'creditCard.expiryDate.label': mw.msg( 'donate_interface-credit-card-expiration' ),
 			'creditCard.securityCode.label': mw.msg( 'donate_interface-cvv' ),
-			//Adyen no longer uses placeholders in v6, they use contextualText instead
+			// Adyen no longer uses placeholders in v6, they use contextualText instead
 			'creditCard.expiryDate.contextualText': mw.msg( 'donate_interface-expiry-date-field-placeholder' ),
 			'creditCard.securityCode.contextualText.3digits': mw.msg( 'donate_interface-cvv-placeholder-3-digits' ),
 			'creditCard.securityCode.contextualText.4digits': mw.msg( 'donate_interface-cvv-placeholder-4-digits' ),
-			//error
+			// error
 			'creditCard.numberField.invalid': mw.msg( 'donate_interface-error-msg-invalid-card-number' ),
 			'creditCard.expiryDateField.invalid': mw.msg( 'donate_interface-error-msg-expiry-date-field-invalid' ),
 			'error.va.gen.01': mw.msg( 'donate_interface-error-msg-incomplete-field' ),
