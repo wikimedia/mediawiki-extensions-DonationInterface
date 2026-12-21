@@ -790,13 +790,10 @@ class DonationData implements LogPrefixProvider {
 		$utm_source = $this->getVal( 'utm_source' );
 
 		if ( $this->getVal( 'payment_method' ) ) {
-			$method_object = PaymentMethod::newFromCompoundName(
-				$this->gateway,
-				$this->getVal( 'payment_method' ),
-				$this->getVal( 'payment_submethod' ),
-				$this->getVal( 'recurring' )
-			);
-			$utm_payment_method_family = $method_object->getUtmSourceName();
+			$utm_payment_method_family = $this->getVal( 'payment_method' );
+			if ( $this->getVal( 'recurring' ) ) {
+				$utm_payment_method_family = 'r' . $utm_payment_method_family;
+			}
 		} else {
 			$utm_payment_method_family = '';
 		}

@@ -395,7 +395,7 @@ module.exports = exports = defineComponent( {
 			adyen_card: {
 				heading: mw.message( 'combowiki-selected-method-heading-card' ).text(),
 				label: mw.message( 'combowiki-method-card' ).text(),
-				labelComponent: 'credit-card-icons',
+				// labelComponent: 'credit-card-icons', // use icon later when design ready
 				labelProps: { brands: adyenCardBrands },
 				component: 'adyen-card-form',
 				gateway: 'adyen',

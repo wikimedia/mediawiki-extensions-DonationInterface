@@ -109,25 +109,6 @@ interface GatewayType extends LogPrefixProvider {
 	public function getPaymentSubmethod();
 
 	/**
-	 * Get metadata for the specified payment submethod
-	 *
-	 * @param string|null $payment_submethod Defaults to the current submethod
-	 * @param string|null $payment_method Defaults to the current method
-	 * @return array
-	 * @throws OutOfBoundsException
-	 */
-	public function getPaymentSubmethodMeta( $payment_submethod = null, $payment_method = null );
-
-	/**
-	 * Get the entire list of payment submethod definitions
-	 *
-	 * Not all payment submethods are available within an adapter
-	 *
-	 * @return array Returns the available payment submethods for the specific adapter
-	 */
-	public function getPaymentSubmethods();
-
-	/**
 	 * Get any known constraints on the field's value.
 	 * @param string $field
 	 * @return array The field's constraints, or an empty array if none are available.

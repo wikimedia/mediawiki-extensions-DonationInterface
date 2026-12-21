@@ -825,17 +825,6 @@ abstract class GatewayAdapter implements GatewayType {
 	}
 
 	/**
-	 * Define payment methods
-	 *
-	 * Not all payment methods are available within an adapter
-	 *
-	 * @return array Returns the available payment methods for the specific adapter
-	 */
-	public function getPaymentMethods() {
-		return $this->payment_methods;
-	}
-
-	/**
 	 * Get the default payment method from payment_methods.yaml
 	 *
 	 * @return string
@@ -851,10 +840,6 @@ abstract class GatewayAdapter implements GatewayType {
 
 	public function getPaymentSubmethod(): string {
 		return $this->getData_Unstaged_Escaped( 'payment_submethod' );
-	}
-
-	public function getPaymentSubmethods(): array {
-		return $this->payment_submethods;
 	}
 
 	/**
@@ -2561,47 +2546,6 @@ abstract class GatewayAdapter implements GatewayType {
 			$message = "The payment method [{$payment_method}] was not found.";
 			throw new OutOfBoundsException( $message );
 		}
-	}
-
-	/**
-	 * @param string $payment_method
-	 * @return bool
-	 */
-	public function isThirdPartyFormPaymentMethod( $payment_method ) {
-		// we might have more thrid party payment methods here in the array, probably manage them in other place
-		return in_array( $payment_method, [ 'google', 'apple', 'venmo', 'paypal', 'amazon' ] );
-	}
-
-	/** @inheritDoc */
-	public function getPaymentSubmethodMeta( $payment_submethod = null, $payment_method = null ) {
-		if ( $payment_submethod === null ) {
-			$payment_submethod = $this->getPaymentSubmethod();
-		}
-
-		if ( $payment_method === null ) {
-			$payment_method = $this->getPaymentMethod();
-		}
-
-		// no need to validate submethod for payment methods that use their own form
-		if ( $this->isThirdPartyFormPaymentMethod( $payment_method ) ) {
-			$this->logger->debug( 'Add validation metadata for payment ' . $payment_method . '[' . $payment_submethod . ']' );
-			return [ 'validation' => [] ];
-		}
-
-		if ( isset( $this->payment_submethods[ $payment_submethod ] ) ) {
-			$this->logger->debug( 'Getting metadata for payment submethod: ' . (string)$payment_submethod );
-
-			// Ensure that the validation index is set.
-			if ( !isset( $this->payment_submethods[ $payment_submethod ]['validation'] ) ) {
-				$this->payment_submethods[ $payment_submethod ]['validation'] = [];
-			}
-
-			return $this->payment_submethods[ $payment_submethod ];
-		}
-
-		$msg = "The payment submethod [{$payment_submethod}] was not found.";
-		$this->logger->error( $msg );
-		throw new OutOfBoundsException( $msg );
 	}
 
 	/**
