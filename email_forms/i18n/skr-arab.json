@@ -1,13 +1,42 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
 	"emailpreferences-change-email": "ای میل وٹاؤ",
+	"emailpreferences-country": "ملک یا خطہ",
+	"emailpreferences-dont-send-email": "میکوں ہر شے توں ان سبسکرائب کرو۔",
+	"emailpreferences-footer-learn_more": "<a href=\"https://meta.wikimedia.org/wiki/Wikimedia_chapters\" class=\"extiw\" title=\"m:Wikimedia chapters\">مقامی چیپٹراں تے انہاں دے منصوبیاں</a> دے بارے وچ مزید ڄاݨو۔",
+	"emailpreferences-footer-questions_email": "جے تہاݙے کوئی سوال ہوون، مہربانی کر کے <a rel=\"nofollow\" class=\"external text\" href=\"mailto:donate@wikimedia.org\">donate@wikimedia.org</a> تے ای میل کرو۔",
+	"emailpreferences-footer-text_license": "متن <a rel=\"nofollow\" class=\"external text\" href=\"https://creativecommons.org/licenses/by-sa/4.0/\">Creative Commons Attribution-ShareAlike License</a> دے تحت دستیاب ہے؛ اضافی شرائط لاگو تھی سڳدن۔ تفصیلات کیتے <a class=\"external text\" href=\"https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Terms_of_Use\">استعمال دیاں شرائط</a> یا <a class=\"external text\" href=\"https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Privacy_policy\">رازداری پالیسی</a> ݙیکھو۔",
 	"emailpreferences-header-link-about": "تعارف",
+	"emailpreferences-header-link-advocacy": "وکالت",
 	"emailpreferences-header-link-news": "خبراں",
+	"emailpreferences-header-link-our-work": "ساݙا کم",
+	"emailpreferences-header-link-participate": "حصہ گھنو",
 	"emailpreferences-header-link-research": "تحقیق",
+	"emailpreferences-header-link-support-wikipedia": "ویکیپیڈیا دی حمایت کرو",
 	"emailpreferences-header-link-technology": "ٹیکنالوجی",
-	"emailpreferences-language": "زبان"
+	"emailpreferences-hi": "سلام",
+	"emailpreferences-language": "زبان",
+	"emailpreferences-save": "ترجیحات محفوظ کرو",
+	"emailpreferences-send-email": "میکوں وکی میڈیا فاؤنڈیشن توں سنݨا پسند ہے، میکوں ہر شے بھیجو!",
+	"emailpreferences-success": "تہاݙیاں ای میل ترجیحات محفوظ کرݨ دی درخواست جمع کرا ݙتی ڳئی ہے۔",
+	"emailpreferences-title": "ای میل ترجیحات",
+	"emailpreferences-wikimedia-image-alt": "وکی میڈیا فاؤنڈیشن",
+	"recurupgrade": "تہاݙا بار بار دا عطیہ",
+	"recurupgrade-add": "$1 شامل کرو",
+	"recurupgrade-salutation-no-recur-records": "سلام! ویکیپیڈیا دی حمایت تے شکریہ۔",
+	"recurupgrade-select-option": "اپݨا ماہانہ تحفہ اپ گریڈ کرݨ واسطے، اتے ݙتے ڳئے آپشنز وچوں ہک منتخب کرو۔",
+	"recurupgrade-thanks-increasing": "اپݨی شراکت ودھاوݨ تے Wikipedia تے سارے Wikimedia علم منصوبیاں واسطے ہک مضبوط، مستحکم مستقبل بݨاوݨ وچ مدد کرݨ دا شکریہ۔ رل مل تے، آؤ علم ٻیا وی پھیلاؤں۔",
+	"recurupgrade-upgrade-decline": "کائنی، میں ایہ ایویں چھوڑ ݙیساں",
+	"recurupgrade-upgrade-now": "ہݨے میرا ماہانہ تحفہ اپ گریڈ کرو",
+	"recurupgrade-upgrading-new-amount": "تساں اپݨے ماہانہ عطیے دی رقم <strong></strong> تئیں ودھیندے پئے ہئو۔",
+	"fundraiserunsubscribe": "Wikimedia Foundation فنڈ ریزنگ ای میل توں ان سبسکرائب کرو",
+	"fundraiserunsubscribe-confirm": "کیا تساں یقینی ہئو جو تساں ان سبسکرائب کرݨا چاہندے ہئو",
+	"fundraisersubscribe": "آپٹ ان",
+	"fundraisersubscribe-appeal-headline-001": "جیہڑا ݙسدا ہے پسند ہے؟",
+	"fundraisersubscribe-appeal-text-001": "اساں تساکوں ایہجیاں تصویراں دے نال کݙھیں کݙھیں اپ ڈیٹس، مستقبل وچ حمایت یا مشورہ ݙیوݨ دے طریقے، تے Wikipedia توں ٻہوں کجھ جیہڑا تساکوں پسند ہے بھیجݨا چاہندے ہئیں۔"
 }

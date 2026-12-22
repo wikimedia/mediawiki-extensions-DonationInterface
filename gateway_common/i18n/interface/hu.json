@@ -17,7 +17,8 @@
 			"Tacsipacsi",
 			"Tgr",
 			"Urbalazs",
-			"SKivlehan-WMF"
+			"SKivlehan-WMF",
+			"Koko1998"
 		]
 	},
 	"donate_interface": "Támogasd a Wikimédiát!",
@@ -317,7 +318,7 @@
 	"donate_interface-state_province-dropdown-YY": "Válassz államot",
 	"donate_interface-state_province-dropdown-XX": "Az Egyesült Államok területén kívül",
 	"donate_interface-cc-MX-instructions": "Egyes mexikói bankok biztonsági okokból tiltják az online műveleteket. Ha az adományozásod sikertelen volt, kérlek beszélj a bankoddal, hogy engedélyezzék az online adakozást, majd próbáld újra.",
-	"donate_interface-bt-account_holder": "Számlatulajdonos",
+	"donate_interface-bt-account_holder": "Számlatulajdonos neve",
 	"donate_interface-bt-bank_account_number": "Bankszámlaszám",
 	"donate_interface-bt-country_description": "Ország leírása",
 	"donate_interface-bt-payment_reference": "Bizonylatszám",
