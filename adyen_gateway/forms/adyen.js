@@ -284,10 +284,9 @@
 				return CARD_COMPONENT;
 			case 'rtbt':
 				if ( mw.config.get( 'payment_submethod' ) === 'sepadirectdebit' ) {
-				return SEPA_DIRECT_DEBIT_COMPONENT;
-				} else {
-					return REDIRECT_COMPONENT;
+					return SEPA_DIRECT_DEBIT_COMPONENT;
 				}
+				return REDIRECT_COMPONENT;
 			case 'bt':
 				return ONLINE_BANKING_CZ_COMPONENT;
 			case 'apple':
@@ -297,6 +296,7 @@
 			case 'ew':
 				return getEWalletComponents(  mw.config.get( 'payment_submethod' ) );
 			default:
+
 				throw new Error( 'paymentMethod not found' );
 		}
 	}
@@ -649,6 +649,7 @@
 			containerName = 'component-container',
 			oldShowErrors,
 			checkoutPromise;
+			payment_method = $( '#payment_method' ).val() || payment_method;
 
 		setAdyenComponents();
 		component = mapPaymentMethodToComponent( payment_method );
