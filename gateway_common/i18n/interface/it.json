@@ -35,8 +35,6 @@
 	},
 	"combowiki-cover-fees": "Voglio aggiungere $1 per coprire le spese di commissione, così potrete utilizzare il 100% della mia donazione.",
 	"combowiki-optin-no-to-yes-text": "Grazie per aver cambiato idea! Rispetteremo la tua casella di posta.",
-	"combowiki-error-select-amount": "Seleziona un importo (minimo: $1)",
-	"combowiki-error-select-email-option": "Selezionare un'opzione di posta elettronica",
 	"combowiki-method-sepa": "Addebito diretto SEPA",
 	"combowiki-selected-method-heading": "Dona con $1",
 	"combowiki-change-payment-method": "Modifica del metodo di pagamento",

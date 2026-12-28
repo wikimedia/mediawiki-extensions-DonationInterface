@@ -28,16 +28,12 @@
 			"捍粵者"
 		]
 	},
-	"combowiki-title": "支持維基媒體",
 	"combowiki-frequency-annual": "每年捐贈",
-	"combowiki-currency-placeholder": "請選擇一種貨幣",
 	"combowiki-cover-fees": "我會慷慨地多加$1來支付交易手續費，這樣您就能全數收到我的捐款。",
 	"combowiki-stay-in-touch-heading": "我們可以保持聯繫嗎？",
 	"combowiki-optin-yes": "可以。請給我發郵件，告訴我如何支持維基百科。",
 	"combowiki-optin-no": "不要，請不要偶爾發個支持維基百科的機會的郵件給我。",
-	"combowiki-payment-failed": "付款失敗。請重試",
 	"combowiki-payment-incomplete": "付款未能完成。",
-	"combowiki-payment-method-heading": "請使用您偏好的付款方式捐款",
 	"combowiki-method-card": "信用卡",
 	"combowiki-your-details-heading": "您的詳細資料",
 	"combowiki-donate-with-paypal": "透過PayPal捐款",

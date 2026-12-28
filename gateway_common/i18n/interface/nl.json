@@ -30,7 +30,6 @@
 			"User555"
 		]
 	},
-	"combowiki-title": "Steun Wikimedia",
 	"combowiki-amount-heading-once": "Kies een eenmalig bedrag",
 	"combowiki-amount-heading-monthly": "Kies een maandelijks bedrag",
 	"combowiki-amount-heading-annual": "Kies een jaarlijks bedrag",
@@ -40,7 +39,6 @@
 	"combowiki-intro-heading": "Steun Wikipedia, uw dagelijkse bron voor betrouwbare kennis.",
 	"combowiki-intro-text": "Bedankt voor deze stap. Uw steun is belangrijk! Help mee om deze geweldige bron van kennis, gebouwd dóór mensen vóór mensen, in stand te houden. Zorg dat Wikipedia blijft floreren.",
 	"combowiki-country-placeholder": "Kies uw land",
-	"combowiki-currency-placeholder": "Kies een valuta",
 	"combowiki-cover-fees": "Ik doneer graag $1 extra om de transactiekosten te dekken, zodat Wikipedia 100% van mijn donatie kan benutten.",
 	"combowiki-stay-in-touch-heading": "Kunnen we contact houden?",
 	"combowiki-optin-yes": "Ja. Stuur me e-mails met manieren waarop ik Wikipedia kan steunen.",
@@ -49,10 +47,8 @@
 	"combowiki-optin-description": "De Wikimedia Foundation stuurt u e-mailupdates en laat u weten of Wikipedia in de toekomst uw steun of advies nodig heeft. Uw gegevens worden verwerkt in overeenstemming met onze [$1 $2]. Elke e-mail die u ontvangt, bevat een eenvoudige optie om u af te melden.",
 	"combowiki-optin-no-text": "Jammer om te horen. We mailen niet vaak; kunnen we u misschien van  gedachten laten veranderen?",
 	"combowiki-optin-no-to-yes-text": "Bedankt dat u van gedachten bent veranderd! We zullen uw Postvak IN respecteren.",
-	"combowiki-payment-failed": "Betaling mislukt. Probeer het opnieuw.",
 	"combowiki-payment-incomplete": "De betaling kon niet worden voltooid.",
 	"combowiki-monthly-convert-failed": "Uw eenmalige donatie is gelukt, maar we konden uw maandelijkse donatie niet instellen. Referentie: $1",
-	"combowiki-payment-method-heading": "Doneer met uw favoriete betaalmethode",
 	"combowiki-method-card": "Kaart",
 	"combowiki-method-sepa": "SEPA-incasso",
 	"combowiki-your-details-heading": "Uw gegevens",
