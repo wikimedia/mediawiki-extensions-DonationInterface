@@ -28,7 +28,7 @@ class ValidatorTest extends TestCase {
 			->willReturn( true );
 		$session->method( 'getToken' )
 			->willReturn( $token );
-		$config = $this->createMock( 'Config' );
+		$config = $this->createMock( 'MediaWiki\Config\Config' );
 		$config->method( 'get' )
 			->with( 'DonationInterfaceRecurringUpgradeMaxUSD' )
 			->willReturn( $maxUSD );

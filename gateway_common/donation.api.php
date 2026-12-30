@@ -117,7 +117,7 @@ class DonationApi extends DonationApiBase {
 	}
 
 	/**
-	 * @see ApiBase::getExamplesMessages()
+	 * @see \MediaWiki\Api\ApiBase::getExamplesMessages()
 	 * @return array
 	 */
 	protected function getExamplesMessages() {
