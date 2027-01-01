@@ -75,6 +75,8 @@
 	"donate_interface-error-msg-general": "در پردازش درخواست شما خطایی رخ داد",
 	"donate_interface-error-msg-validation": "لطفاً خطاهای فرم را تصحیح کنید.",
 	"donate_interface-error-msg-invalid-amount": "لطفاً یک مبلغ معتبر وارد کنید",
+	"donate_interface-confirmation-yes": "بله",
+	"donate_interface-confirmation-no": "خیر",
 	"donate_interface-error-msg-invalid-country": "متأسفانه ما امکان شناسایی کشور شما را نداریم. لطفاً یک کشور در صفحه <a href=\"$1\">راه‌های کمک</a> انتخاب کنید.",
 	"donate_interface-error-msg-invalid-email": "لطفاً یک آدرس ایمیل معتبر وارد کنید",
 	"donate_interface-error-msg-card-num": "لطفاً شماره کارت اعتباری صحیح را برای یکی از انواع کارت‌های مورد قبول، وارد کنید",
